@@ -1,0 +1,207 @@
+name: iPhone Intel audited compile proof
+
+# Manual start only. Uploading this file never starts a build.
+# Device only: upstream has no arm64-ios-simulator triplet and its DXVK
+# meson cross file is iphoneos-only, so a simulator choice would be fake.
+# Unsigned compile proof only: no signing, no IPA, no secrets, no game files.
+#
+# Audited fixes vs build-iphone-intel-fast.yml:
+# - vcpkg clone commit 42e4e33e (2026-07-06) is intentionally newer than
+#   the manifest builtin-baseline 533a5fda (2025-04-03): the ffmpeg
+#   8.1.1#2 override only exists in the newer versions database. Full
+#   clone kept; cache key now carries both SHAs.
+# - Only the DXVK submodule is fetched, not every reference submodule,
+#   and the build script's recursive submodule update is not used.
+# - pip tools pinned to vcpkg's internal CMake/Ninja versions; no
+#   Homebrew installs at all.
+# - ccache shim removed: it cached nothing. SAGE_USE_CCACHE=OFF instead.
+# - Realistic timeouts: vcpkg manifest install happens in Configure.
+# - Cache save skipped on exact hit; binary found and copied to logs.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: iphone-intel-audited-compile
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    name: Unsigned iOS compile (device, Intel host, audited)
+    runs-on: macos-15-intel
+    timeout-minutes: 240
+    env:
+      VULKAN_SDK_VERSION: "1.4.313.1"
+      VCPKG_COMMIT: "42e4e33e1505c9f47b58c21e0f557c1571b751ee"
+      VCPKG_BASELINE: "533a5fda5c0646d1771345fb572e759283444d5f"
+      VCPKG_ROOT: ${{ github.workspace }}/source/vcpkg
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/source/.vcpkg-cache,readwrite"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Checkout pinned iOS engine source (no submodules yet)
+        uses: actions/checkout@v6
+        with:
+          repository: ammaarreshi/Generals-Mac-iOS-iPad
+          ref: c5c8c4d3e757033d9ab464f6bd6e15e91e0e742f
+          path: source
+          submodules: false
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake') }}
+          restore-keys: |
+            vcpkg-ios-device-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-
+
+      - name: Preflight (runner, Xcode, iPhoneOS SDK)
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          fi
+          {
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            xcodebuild -version
+            echo "iphoneos SDK: $(xcrun --sdk iphoneos --show-sdk-path)"
+            echo "iphoneos SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
+            ls /Applications | grep -i '^Xcode' || true
+            df -h . | tail -n 1
+          } | tee source/iphone-ci-logs/preflight.log
+          [ "$(uname -m)" = "x86_64" ] || { echo "Expected Intel runner"; exit 1; }
+          grep -q '"ios-vulkan"' source/CMakePresets.json
+          grep -q '"builtin-baseline"' source/vcpkg.json
+
+      - name: Install official Vulkan SDK (MoltenVK iOS slice)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          slice="ios-arm64"
+          version="${VULKAN_SDK_VERSION}"
+          root="${HOME}/VulkanSDK/${version}"
+          sdk="${root}/macOS"
+          lib="${sdk}/lib/MoltenVK.xcframework/${slice}/libMoltenVK.a"
+          if [ ! -f "${lib}" ]; then
+            work="$(mktemp -d "${RUNNER_TEMP}/vulkan-sdk.XXXXXX")"
+            archive="${work}/vulkansdk-macos-${version}.zip"
+            url="https://sdk.lunarg.com/sdk/download/${version}/mac/vulkansdk-macos-${version}.zip"
+            echo "Downloading official Vulkan SDK ${version}: ${url}"
+            curl --fail --location --retry 3 --retry-delay 5 \
+              --output "${archive}" "${url}"
+            unzip -q "${archive}" -d "${work}"
+            installer="${work}/vulkansdk-macOS-${version}.app/Contents/MacOS/vulkansdk-macOS-${version}"
+            if [ ! -x "${installer}" ]; then
+              echo "Vulkan SDK installer not found after unzip: ${installer}"
+              find "${work}" -maxdepth 3 -print
+              exit 1
+            fi
+            rm -rf "${root}"
+            mkdir -p "$(dirname "${root}")"
+            "${installer}" --root "${root}" \
+              --accept-licenses --default-answer --confirm-command \
+              install com.lunarg.vulkan.core com.lunarg.vulkan.ios copy_only=1
+          fi
+          if [ ! -f "${lib}" ] || [ ! -f "${sdk}/lib/libMoltenVK.dylib" ]; then
+            echo "MoltenVK iOS slice or macOS dylib missing under ${sdk}"
+            find "${root}" -path '*MoltenVK*' -maxdepth 6 -print 2>/dev/null || true
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+          ls -lh "${lib}" "${sdk}/lib/libMoltenVK.dylib"
+
+      - name: Set up Python x64 (ready-made, no Homebrew)
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install tools fast (pinned pip wheels, no brew)
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: \
+            "cmake==4.3.3" "ninja==1.13.2" "meson==1.13.0"
+          for tool in cmake ninja meson pkg-config python3; do
+            printf '%s: %s\n' "${tool}" "$(command -v "${tool}")"
+          done
+          cmake --version | head -n 1
+          ninja --version
+          meson --version
+          pkg-config --version
+
+      - name: Fetch only DXVK submodule and pinned vcpkg
+        working-directory: source
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 references/fbraz3-dxvk \
+            2>&1 | tee iphone-ci-logs/submodule.log
+          test -e references/fbraz3-dxvk/.git
+          test -f Patches/dxvk-ios.patch
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            git clone https://github.com/microsoft/vcpkg.git vcpkg \
+              2>&1 | tee iphone-ci-logs/vcpkg-clone.log
+            git -C vcpkg checkout "${VCPKG_COMMIT}" \
+              2>&1 | tee -a iphone-ci-logs/vcpkg-clone.log
+            ./vcpkg/bootstrap-vcpkg.sh -disableMetrics \
+              2>&1 | tee iphone-ci-logs/vcpkg-bootstrap.log
+          fi
+          ./vcpkg/vcpkg version | tee iphone-ci-logs/vcpkg-version.log
+          git -C vcpkg rev-parse HEAD | tee -a iphone-ci-logs/vcpkg-version.log
+
+      - name: Configure (ios-vulkan preset, signing off, vcpkg installs here)
+        id: configure
+        working-directory: source
+        timeout-minutes: 90
+        run: |
+          set -euo pipefail
+          cmake --preset ios-vulkan \
+            -DSAGE_USE_CCACHE=OFF \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee iphone-ci-logs/configure.log
+
+      - name: Build z_generals (unsigned)
+        working-directory: source
+        timeout-minutes: 90
+        run: |
+          set -euo pipefail
+          jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+          cmake --build build/ios-vulkan --target z_generals -j "${jobs}" \
+            2>&1 | tee iphone-ci-logs/build.log
+          bin="$(find build/ios-vulkan -path '*.app/GeneralsXZH' -type f | head -n 1)"
+          [ -n "${bin}" ] || bin="$(find build/ios-vulkan \( -name GeneralsXZH -o -name z_generals \) -type f | head -n 1)"
+          if [ -z "${bin}" ]; then
+            echo "GeneralsXZH binary not found"
+            find build/ios-vulkan -maxdepth 3 -type f | head -n 50
+            exit 1
+          fi
+          cp "${bin}" iphone-ci-logs/GeneralsXZH
+          file "${bin}" | tee iphone-ci-logs/binary.log
+          ls -lh "${bin}" build/ios-vulkan/libdxvk_d3d8.0.dylib \
+            build/ios-vulkan/libdxvk_d3d9.0.dylib 2>&1 \
+            | tee -a iphone-ci-logs/binary.log || true
+
+      - name: Save vcpkg binary cache
+        if: always() && steps.configure.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake') }}
+
+      - name: Upload logs and unsigned binary (always, even on failure)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-intel-audited-device-logs
+          path: source/iphone-ci-logs/
+          if-no-files-found: error
+          retention-days: 7
