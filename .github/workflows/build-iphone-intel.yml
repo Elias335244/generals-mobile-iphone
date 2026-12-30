@@ -1,0 +1,148 @@
+name: iPhone Intel compile proof
+
+# NEW FILE, manual start only: pushing this file never starts a build.
+# This replaces the old arm64 workflow by using a different filename,
+# so GitHub upload cannot silently keep the old file.
+# Purpose: prove the pinned public iOS engine source compiles on a GitHub
+# macOS runner, unsigned. No signing, no Apple ID, no secrets, no game
+# files, no installable IPA yet. This is step 2 of the iPhone version;
+# launcher/design parity, December logic, mods and online come after.
+#
+# Source: ammaarreshi/Generals-Mac-iOS-iPad pinned at the exact commit
+# below (GPL v3 engine code, no game assets). Fetched fresh in CI; this
+# repo itself holds only the workflow, the build script and this note.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "device = real iPhone arm64 (iPhone X and newer, iOS 16+). simulator = compile check only."
+        type: choice
+        required: true
+        default: device
+        options:
+          - device
+          - simulator
+
+concurrency:
+  group: iphone-intel-compile
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    name: Unsigned iOS compile (${{ inputs.target }}, Intel host)
+    # macos-15 is the arm64 (M1) pool: capacity-cancelled twice on
+    # 2026-12-30 before any step ran. macos-15-intel is the standard
+    # Intel pool (free on public repos, 4 CPU / 14 GB). The Intel host
+    # only compiles; TARGET=device still builds arm64 iphoneos for a
+    # real iPhone (arm64-ios triplet), so the device target is unchanged.
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    env:
+      TARGET: ${{ inputs.target }}
+      VCPKG_COMMIT: "42e4e33e1505c9f47b58c21e0f557c1571b751ee"
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/source/.vcpkg-cache,readwrite"
+      CCACHE_DIR: ${{ github.workspace }}/source/.ccache
+    steps:
+      - name: Checkout this repo (workflow + build script)
+        uses: actions/checkout@v6
+
+      - name: Checkout pinned iOS engine source
+        uses: actions/checkout@v6
+        with:
+          repository: ammaarreshi/Generals-Mac-iOS-iPad
+          ref: c5c8c4d3e757033d9ab464f6bd6e15e91e0e742f
+          path: source
+          submodules: recursive
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-${{ runner.arch }}-${{ inputs.target }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('source/vcpkg.json', 'source/vcpkg-lock.json', 'source/cmake/triplets/arm64-ios.cmake') }}
+          restore-keys: |
+            vcpkg-ios-${{ runner.arch }}-${{ inputs.target }}-${{ env.VCPKG_COMMIT }}-
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.ccache
+          key: ccache-ios-${{ runner.arch }}-${{ inputs.target }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-ios-${{ runner.arch }}-${{ inputs.target }}-
+
+      - name: Preflight (Xcode, SDKs, no secrets needed)
+        working-directory: source
+        run: bash ../iphone/ci/build-iphone.sh preflight
+
+      # Intel Homebrew prefix is /usr/local (Apple Silicon: /opt/homebrew),
+      # and the cask layout is Caskroom/vulkan-sdk/<version>/macOS. Find the
+      # SDK by the exact MoltenVK iOS slice file the preset links, export
+      # VULKAN_SDK for the deps step, and fail here with a clear message
+      # instead of inside CMake. TARGET=device still means arm64 iphoneos.
+      - name: Install Vulkan SDK (MoltenVK iOS slice)
+        run: |
+          set -euo pipefail
+          case "${TARGET}" in
+            device) slice="ios-arm64" ;;
+            simulator) slice="ios-arm64_x86_64-simulator" ;;
+            *) echo "Unknown TARGET: ${TARGET}"; exit 1 ;;
+          esac
+          brew install --cask vulkan-sdk || true
+          sdk=""
+          for cand in "${HOME}"/VulkanSDK/*/macOS \
+                      "$(brew --prefix)"/Caskroom/vulkan-sdk/*/macOS \
+                      "$(brew --prefix)"/Caskroom/vulkan-sdk/latest/VulkanSDK/macOS \
+                      /opt/homebrew/Caskroom/vulkan-sdk/*/macOS \
+                      /usr/local/Caskroom/vulkan-sdk/*/macOS; do
+            if [ -f "${cand}/lib/MoltenVK.xcframework/${slice}/libMoltenVK.a" ]; then
+              sdk="${cand}"; break
+            fi
+          done
+          if [ -z "${sdk}" ]; then
+            echo "MoltenVK slice ${slice} not found under ~/VulkanSDK or Homebrew Caskroom."
+            ls -d "${HOME}"/VulkanSDK/*/macOS "$(brew --prefix)"/Caskroom/vulkan-sdk/*/macOS 2>/dev/null || true
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "VULKAN_SDK=${sdk} (slice ${slice}, host $(uname -m))"
+
+      - name: Install tools (cmake, ninja, meson, ccache, Vulkan SDK)
+        working-directory: source
+        run: bash ../iphone/ci/build-iphone.sh deps
+
+      - name: Configure (ios-vulkan preset, signing off)
+        working-directory: source
+        run: bash ../iphone/ci/build-iphone.sh configure
+
+      - name: Build z_generals (unsigned)
+        working-directory: source
+        run: bash ../iphone/ci/build-iphone.sh build
+
+      - name: Save vcpkg binary cache
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-${{ runner.arch }}-${{ inputs.target }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('source/vcpkg.json', 'source/vcpkg-lock.json', 'source/cmake/triplets/arm64-ios.cmake') }}
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: source/.ccache
+          key: ccache-ios-${{ runner.arch }}-${{ inputs.target }}-${{ github.run_id }}
+
+      - name: Upload logs and unsigned binary (always, even on failure)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-intel-${{ inputs.target }}-logs
+          path: |
+            source/iphone-ci-logs/
+            source/build/ios-vulkan/GeneralsMD/z_generals
+          if-no-files-found: warn
+          retention-days: 7
