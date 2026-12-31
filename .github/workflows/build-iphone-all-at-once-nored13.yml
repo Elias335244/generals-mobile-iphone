@@ -1,0 +1,3073 @@
+name: iPhone all-at-once NO-RED13 (device IPA, simulator off by default)
+run-name: iPhone NO-RED13 simulator=${{ inputs.run_simulator }} ${{ github.sha }}
+#
+# NO-RED13 (2027-01-01): same exact Telegram/phone icon as
+# NO-RED12, carried as text because Muse's GitHub connection can
+# push text only, not the PNG binary. Payload is now
+# iphone-app/app-icon.png.b64 (base64, 76-column lines): the
+# 1024x1024 Android winged-shield emblem on graphite, generated
+# from the same emblem.svg as the Android launcher icon.
+# Validate 1/3 in both jobs strictly decodes it early and
+# requires exactly 139713 bytes, SHA-256
+# 50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc,
+# PNG signature and 1024x1024 IHDR; a missing, corrupt, resized
+# or different icon reds in Validate, not at Package. Package in
+# both jobs decodes it again with the same checks into
+# iphone-ci-logs/app-icon.png and resizes that into the bundle,
+# instead of the upstream stub icon. A raw app-icon.png in the
+# payload is now an unexpected top-level entry and reds.
+# Muse pushes payload (app-icon.png.b64 + README naming
+# NO-RED13) before Elias uploads/runs this file once. The old
+# invalid NO-RED10 workflow file still on GitHub keeps showing
+# a failure on pushes until Elias deletes that file; it does
+# not block dispatching this workflow.
+# NO-RED12 block below is history, superseded where this differs.
+#
+# NO-RED12 (2027-01-01, Elias: iPhone icon exact Telegram/phone
+# icon): app icon is now payload iphone-app/app-icon.png (1024x1024,
+# the Android winged-shield emblem on graphite, generated from the
+# same emblem.svg as the Android launcher icon), used by both jobs
+# instead of the upstream stub icon. Validate requires it. Also
+# each Validate part gets the full old cap (device 5, simulator 3)
+# instead of subdivided caps, so no part can time out where the
+# single NO-RED10 Validate would have passed. Push payload
+# (app-icon.png + README naming NO-RED12) before uploading/running.
+# NO-RED11 block below is history, superseded where this differs.
+#
+# NO-RED11 fix (2027-01-01): NO-RED10 was INVALID on GitHub -
+# both Validate run scripts were 30,150 chars, over GitHub's
+# 21,000 max expression length (lines 686 and 1752). The one
+# Validate step is now three consecutive steps per job (payload
+# shape / patch structure / files and build-info), same checks,
+# same order, same overlay.log (first tee, then tee -a), same
+# total timeout (device 2+2+1=5, simulator 1+1+1=3). Every run
+# script is now under 21,000 chars. Payload README names this
+# NO-RED11 file; push payload before uploading/running.
+# NO-RED10 block below is history, superseded where this differs.
+#
+# NO-RED10 re-check fix (2027-01-01, Elias ordered check/fix/check
+# again until errors done; round-10 checkers: Actions ZERO, shell
+# and payload the same one minor, documentation only):
+# - Payload README patch contract final clause corrected: it no
+#   longer promises a line number for every parser rejection
+#   (whole-file, path and cross-line consistency errors name the
+#   patch file and the reason but no line). It now reads:
+#   "Validation rejects anything else early, naming the patch
+#   file and the reason, and the line where the parser can
+#   pinpoint it." The README also now names this NO-RED10 file.
+#   No workflow body or other payload file changes from NO-RED9.
+#   Sequence, honest residual and no-promise-of-green in the
+#   NO-RED8 block below are unchanged and still apply; the
+#   NO-RED9 block below is history, superseded only where this
+#   NO-RED10 block differs (name and README line claim).
+#
+# NO-RED9 re-check fix (history; superseded where NO-RED10 above differs) (2027-01-01, Elias ordered check/fix/check
+# again until errors done; round-9 checkers: Actions ZERO, shell
+# ZERO, payload one minor, documentation only):
+# - Payload README patch contract now states the parser scope
+#   that NO-RED8 enforced but documented only in this header:
+#   canonical git-generated patches, stricter than git apply in
+#   places (unquoted space-free paths, no blank separator lines,
+#   trailing newline, single-space empty context, exact
+#   diff --git/---/+++ headers matching rename/copy paths,
+#   /dev/null consistency with new/deleted file mode and never
+#   with rename/copy, exact index/similarity lines, exact hunk
+#   headers/arithmetic/order, no all-context hunk), rejected
+#   early in Validate. The README also now
+#   names this NO-RED9 file. No workflow body or other payload
+#   file changes from NO-RED8. Sequence, honest residual and
+#   no-promise-of-green in the NO-RED8 block below are unchanged
+#   and still apply; that block is history, superseded only
+#   where this NO-RED9 block differs (name and README contract).
+#
+# NO-RED8 re-check fixes (history; superseded where NO-RED9 above differs) (2027-01-01, Elias ordered check/fix/check
+# again until errors done; round-8 checkers: Actions, shell,
+# payload - payload lane zero, payload patches/documents unchanged,
+# only the payload README workflow name updated). No certain red
+# was found on the default run (fresh Run, run_simulator OFF,
+# payload pushed first), but these wrongs are fixed here; NO-RED7
+# header/history below is superseded where this block differs
+# (missing-artifact wording, patch-parser shapes, minos edges,
+# dx8 assert scope):
+# - Summary missing-artifact caveats, wording exact: the device
+#   success branch now also ends "(failed, cancelled, or timed
+#   out - check the upload steps above)", so all five branches
+#   really carry that phrase. On a cancel or job timeout an
+#   upload may have been cancelled or never have run (or the
+#   first upload may have failed and the retry then been
+#   cancelled); the branches therefore say only that the uploads
+#   did not deliver it, never that both of them failed.
+# - Patch parser, six late-red shapes fixed in both Validate
+#   copies: zero/start-0 hunks, hunks without ---/+++, rename/
+#   copy combined with new/deleted file mode, /dev/null
+#   inconsistency (including --- /dev/null without new file
+#   mode), an empty line as hunk context, and a patch file with
+#   no trailing newline now red in Validate, not at Apply.
+#   Neighbouring shapes in the same families are closed too:
+#   exact hunk-header grammar (no leading zeros, no both-counts-
+#   zero, start 0 only with count 0, start/count in range),
+#   exact new-start arithmetic for normal/insert/delete hunks,
+#   hunks in increasing non-overlapping old-side order, no
+#   all-context hunk, create hunks with old start/count 0 and
+#   delete hunks with new count 0, diff --git a/<old> b/<new>
+#   and --- a/<old> / +++ b/<new> prefixes exact and matching
+#   the rename/copy paths (a tab timestamp after ---/+++ is
+#   still allowed), both-/dev/null and rename/copy-/dev/null
+#   rejected, exact index <hex>..<hex>[mode] and similarity/
+#   dissimilarity NN% grammar with no duplicates (similarity
+#   only with rename/copy; a rename to the same path only for
+#   a dissimilarity break-rewrite), and no NUL byte or control
+#   character in a path. Scope, exactly: the parser enforces
+#   canonical git-generated patch structure and is stricter
+#   than git apply in places (exact mode/index/similarity
+#   grammar, exact hunk arithmetic/order, no blank separator
+#   lines, unquoted space-free paths only, +++ /dev/null
+#   without deleted file mode still allowed as git allows).
+#   It does not prove a patch applies to the pinned tree:
+#   context matching, zero-context hunks (Apply runs without
+#   --unidiff-zero), index/similarity values against the tree,
+#   and the first compile of patches 001/002 are still proven
+#   only at Apply/Build, so a Validate-green patch can still
+#   red at Apply if its context does not match.
+# - Minos gate (both Package bodies): a minos line with no
+#   value, or with extra tokens, now reds instead of being
+#   dropped by word-splitting beside a passing slice; a
+#   leading-zero older version such as 015.9 now passes like
+#   15.9, while 016.1 and newer still red. Every minos line
+#   is still checked, fat-binary slices included.
+# - Simulator dx8.cmake assert scope, wording exact: another
+#   upstream "xcrun --sdk iphoneos" form added alongside the
+#   converted "--show-sdk-path" form does not red the
+#   simulator job by itself and is not converted or asserted
+#   (it would need a fresh study); if upstream replaces or
+#   removes the converted form, the anchor grep reds the
+#   simulator job early, as intended. The greps can match the
+#   string inside a comment, so a comment-only occurrence
+#   could mask removal of the real line; that is simulator
+#   evidence only (continue-on-error, OFF by default) and the
+#   device job is unaffected either way.
+# Sequence: Muse pushes iphone-app payload first (including
+# deleting the old patch 002 filename), Elias uploads this file
+# once to .github/workflows/ on the default branch, fresh Run
+# from the default branch, run_simulator OFF, tap once.
+# OFF does not guarantee no red; it only removes the simulator
+# job. Honest residual, unchanged: patch 001 still needs
+# <filesystem>/<string>/<system_error> and SDL3 names
+# (SDL_GetWindowSize/SDL_GetDisplayForWindow/
+# SDL_GetDisplayUsableBounds/SDL_GetWindowDisplayScale) visible
+# at its insertion points, patch 002's low-memory case is safe
+# only if that event was previously unhandled, and short context
+# anchors (001 hunk 2: 3 lines, 002 hunk 2: 4 lines) are
+# unverified against the pinned tree (not cloned/read this
+# round; includes cannot be added inside a function body and no
+# anchor was invented). First payload-patch compile is therefore
+# still unproven; no promise of green. Green = unsigned IPA
+# only, not exact Android parity; iPhone X proof still owed.
+# A run cancelled near the 6h job cap may still hold a usable
+# attempt artifact; check before re-running. Double-tap Run still
+# starts two parallel builds (no concurrency block, by design).
+#
+# NO-RED7 re-check fixes (history; superseded where NO-RED8 above differs) (2027-01-01, Elias ordered check/fix/check
+# again until errors done; round-7 checkers: Actions, shell,
+# payload - payload lane zero, payload patches/documents unchanged,
+# only the payload README name/contract lines updated). No certain
+# red was found on the default run (fresh Run, run_simulator OFF,
+# payload pushed first), but these wrongs are fixed here; NO-RED6
+# header/history below is superseded where this block differs
+# (missing-artifact cause, mode-change shapes, parity strength,
+# blocked-name depth, minos edges, launched-gate source, dx8
+# assert scope):
+# - Summary missing-artifact caveats no longer assert "both
+#   uploads failed" (NO-RED8: cancel cause softened to an upload
+#   may have been cancelled or never have run, and the device
+#   success branch gained the check phrase so all five carry
+#   it): all five branches say the uploads did not deliver it
+#   (failed, cancelled, or timed out - check the upload steps
+#   above), and the simulator branches add
+#   "unless the run was cancelled or timed out" before the
+#   continue-on-error / device-IPA-unaffected claim.
+# - Patch parser mode shapes (NO-RED8: six more shapes plus
+#   neighbouring hunk/header grammar; scope stated exactly in
+#   the NO-RED8 block, stricter than git apply in places):
+#   mode lines must match exactly "(new file|deleted file|old|new)
+#   mode (100644|100755)" (so "new file mode junk 100644" reds
+#   here, not at Apply), duplicate mode lines red, new+deleted
+#   together reds, and old/new mode combined with new/deleted
+#   file mode reds (that shape silently created an empty
+#   executable). The no-hunks exemption now requires a differing
+#   old+new mode pair (or a rename/copy): old-mode-only,
+#   new-mode-only, same-mode and deleted+mode with no hunks red
+#   here instead of late at Apply; a differing pair with no hunks
+#   and normal patches with hunks still pass. Backslash lines in
+#   a hunk must be exactly the no-newline marker, immediately
+#   after a - or + line, at most once per hunk side, with no
+#   context/old lines after an old-side marker and no body lines
+#   after a new-side marker (a garbage backslash line used to
+#   pass Validate and red at Apply as a corrupt patch).
+# - parity-config is now a strict schema, not a top-level walk:
+#   exact known keys at every depth (nested empty dicts and
+#   deleted gates/flags below the top level red), duplicate JSON
+#   keys red (no last-wins), catalog_url must be null in its one
+#   known place (a dict there reds), text values only in their
+#   known places (a nested "note" string or a top-level note set
+#   to false reds), every flag exactly false, memory numbers
+#   finite positive integers, schema exactly 1.
+# - Stale patch 002 name is rejected case-insensitively: a
+#   wrong-case-stem copy beside the new name used to pass on
+#   APFS and Apply would apply both patches.
+# - Blocked names are blocked at any depth: .git, .github,
+#   .gitattributes and .gitignore as any path component red in
+#   the patch parser, the overlay check and the guard grep (a
+#   planted sub/.gitattributes or sub/.github/ used to pass).
+#   Top-level-only trees (vcpkg/, build/, cmake/triplets/ and
+#   friends) stay top-level, so a legitimate sub/build/ path in
+#   a patch or overlay is not newly blocked.
+# - Minos gate (both Package bodies; NO-RED8: value-less
+#   minos line reds, leading-zero older versions pass):
+#   bare 16 and 16.00 now pass like 16.0, and every minos line
+#   is checked, so a fat binary's second slice (simulator
+#   MoltenVK is arm64+x86_64) can no longer hide a newer minos
+#   behind a passing first slice. 16.1+, newer majors, empty
+#   and unreadable still red.
+# - Simulator launched gate is anchored to the launch step's own
+#   recorded exit code (simulator-launch-exit.txt, written by
+#   the boot step), not a grep over the whole simulator-test.log
+#   (appended launch-log/log-show output could contain an exact
+#   "launch exit: 0" line under a real failed launch).
+# - A newline (or CR) in any iphone-app filename reds early in
+#   Validate with the offending name, instead of a confusing
+#   fragment failure in a later line-based loop.
+# - Simulator dx8.cmake assert is scoped to the exact form the
+#   sed converts ("xcrun --sdk iphoneos --show-sdk-path", both
+#   the patch step and the after-overlay re-assert): another
+#   upstream "xcrun --sdk iphoneos" form added alongside it
+#   does not red the simulator job by itself; it is also not
+#   converted or asserted, so it would need a fresh study if
+#   upstream adds one (NO-RED8: replacing/removing the
+#   converted form reds at the anchor grep; comment-mask
+#   residual stated in the NO-RED8 block). Device job
+#   unaffected either way.
+# Sequence: Muse pushes iphone-app payload first (including
+# deleting the old patch 002 filename), Elias uploads this file
+# once to .github/workflows/ on the default branch, fresh Run
+# from the default branch, run_simulator OFF, tap once.
+# OFF does not guarantee no red; it only removes the simulator
+# job. Honest residual, unchanged: patch 001 still needs
+# <filesystem>/<string>/<system_error> and SDL3 names
+# (SDL_GetWindowSize/SDL_GetDisplayForWindow/
+# SDL_GetDisplayUsableBounds/SDL_GetWindowDisplayScale) visible
+# at its insertion points, patch 002's low-memory case is safe
+# only if that event was previously unhandled, and short context
+# anchors (001 hunk 2: 3 lines, 002 hunk 2: 4 lines) are
+# unverified against the pinned tree (not cloned/read this
+# round; includes cannot be added inside a function body and no
+# anchor was invented). First payload-patch compile is therefore
+# still unproven; no promise of green. Green = unsigned IPA
+# only, not exact Android parity; iPhone X proof still owed.
+# A run cancelled near the 6h job cap may still hold a usable
+# attempt artifact; check before re-running. Double-tap Run still
+# starts two parallel builds (no concurrency block, by design).
+#
+# NO-RED6 re-check fixes (history; superseded where NO-RED7 above differs) (2027-01-01, Elias ordered check/fix/check
+# again until errors done; round-6 checkers: Actions, shell,
+# payload). No certain red was found on the default run (fresh Run,
+# run_simulator OFF, payload pushed first), but these wrongs are
+# fixed here; NO-RED5 header/history below is superseded where this
+# block differs (Vulkan curl value, garbage-patch claim, stamp/
+# parity strength, sequence destination/branch, patch 002 name):
+# - Simulator summary no longer claims "launched" on boot-step
+#   success alone: the launched wording now also requires
+#   "launch exit: 0" recorded by the launch step (NO-RED7 moved
+#   this out of simulator-test.log), a booted+installed but
+#   launch-unproven branch says so, and the incomplete branch no
+#   longer asserts there is no usable screenshot. All summary
+#   branches that name an artifact/logs now caveat that the summary
+#   is written before upload (superseded cause wording: NO-RED7
+#   block above; missing artifact = uploads failed, cancelled,
+#   or timed out;
+#   device run red or cancelled; simulator job can stay green
+#   because it is continue-on-error) and name only logs that were
+#   created. Input description reworded so OFF plainly means device
+#   IPA only and ON adds the simulator job. Simulator retry upload
+#   cap 6->10m, matching its first upload (cap sum 366, success
+#   path unchanged; only the failure tail can reach the 360 job
+#   cap, where it already could).
+# - Patch parser rejects symlink/gitlink modes: new/deleted/old/new
+#   mode and index-mode values must be 100644 or 100755, so a patch
+#   cannot plant a symlink (120000) or gitlink (160000) that the
+#   payload tree itself is forbidden to contain. Mode-change-only
+#   diffs (old/new mode, no hunks) are now allowed (NO-RED7:
+#   differing pair only). Rename/copy
+#   from+to must appear as a pair (rename-from-only reds here, not
+#   at Apply), duplicate identical file diffs in one patch red
+#   here, and any CR in a patch reds here (payload patches are LF;
+#   a CRLF patch against LF sources used to pass Validate and red
+#   at Apply). Patch applicability to the pinned tree is still
+#   only proven at Apply; first compile of patches 001/002 is
+#   still unproven (see residual below).
+# - Overlay copy cannot write through a source symlink: Validate
+#   rejects any overlay entry whose source path is a symlink.
+#   Overlay and patches also may not touch .github/,
+#   .gitattributes or .gitignore (a planted .gitattributes could
+#   change how later git apply treats patches).
+# - Named documents/patch names are checked case-exactly against
+#   the directory listing (case-insensitive APFS used to let
+#   wrong-case names pass the existence checks and ship), wrong-
+#   case variants of fonts/dxvk.conf/Options.ini are rejected, and
+#   the old patch 002 filename is rejected as stale (renamed to
+#   002-ios-memory-diagnostics.patch; touch log is deferred, so
+#   the old name promised what is not in the build).
+# - parity-config walk tightened (NO-RED7: strict schema at
+#   every depth): exact known top-level keys are
+#   required and every flag leaf must be exactly false (strings
+#   only under known text keys, catalog_url only null, numbers
+#   only under memory/schema); truthy non-booleans ("true", 1,
+#   "yes"), true, lists and a deleted gate record ({}) red.
+#   Stamp check tightened to all-stamps-exact: every
+#   "V<x> build <n>" stamp in the four documents, README and both
+#   patches must equal build-info.env, so one updated stamp beside
+#   stale stamps reds instead of shipping mislabelled logs.
+# - Vulkan curl --retry-max-time 360->300 in both jobs: worst case
+#   300+420 (+5 retry-delay) = 725s in the 900s step, leaving
+#   ~175s for unzip/installer/asserts (was ~115s, optimistic).
+#   --max-time values (proven font-fix) unchanged; download URLs
+#   unchanged. Minos gate now matches MinimumOSVersion 16.0
+#   exactly: minos <= 16.0 passes (older dylibs included), 16.1+,
+#   newer majors and unreadable minos red with an accurate
+#   message (16.4 used to pass against a 16.0 plist; 11.x used to
+#   red as "too new").
+# - Simulator dx8.cmake sed gains the g flag and both the patch
+#   step and the after-overlay re-assert now require that no
+#   "xcrun --sdk iphoneos" remains in dx8.cmake (one converted
+#   occurrence used to mask a second on the same line).
+# - Payload text: TEST-CHECKLIST stamp sentence corrected to the
+#   lines that really carry the stamp; README upload contract
+#   completed (renaming/removing named files, cache-key/blocked
+#   trees incl. patches, hidden-entry .gitkeep exception, new
+#   blocked names, case-exact names, all-stamps, parity keys);
+#   README-FIRST-RUN states iOS 16 or newer (EN+AR) and On My
+#   iPhone (On My iPad on iPad, EN+AR); PARITY-READINESS states
+#   iOS 16+ (EN+AR); credits-screen checklist item qualified as
+#   the upstream screen with Generals Mobile credits in
+#   CREDITS.txt; CREDITS carries a conditional GameSpy line
+#   (ships only if libgamespy.dylib exists in the build).
+# - Patch 001 first-run check: the six named files must be
+#   regular files with non-zero size (0-byte/truncated no longer
+#   OK) and Data/Window must be non-empty directories. It also
+#   drops access()/tolower()/mkdir() for filesystem/manual-ASCII
+#   equivalents, so it no longer needs <unistd.h>, <cctype> or
+#   <sys/stat.h> visibility. Patch 002 comment corrected: iPhone
+#   X class 3 GB RAM is total RAM, exact per-process limit
+#   unproven.
+# Sequence: Muse pushes iphone-app payload first (including
+# deleting the old patch 002 filename), Elias uploads this file
+# once to .github/workflows/ on the default branch, fresh Run
+# from the default branch, run_simulator OFF, tap once.
+# OFF does not guarantee no red; it only removes the simulator
+# job. Honest residual, unchanged in kind: patch 001 still needs
+# <filesystem>/<string>/<system_error> and SDL3 names
+# (SDL_GetWindowSize/SDL_GetDisplayForWindow/
+# SDL_GetDisplayUsableBounds/SDL_GetWindowDisplayScale) visible
+# at its insertion points, patch 002's low-memory case is safe
+# only if that event was previously unhandled, and short context
+# anchors (001 hunk 2: 3 lines, 002 hunk 2: 4 lines) are
+# unverified against the pinned tree (not cloned/read this
+# round; includes cannot be added inside a function body and no
+# anchor was invented). First payload-patch compile is therefore
+# still unproven; no promise of green. Green = unsigned IPA
+# only, not exact Android parity; iPhone X proof still owed.
+# A run cancelled near the 6h job cap may still hold a usable
+# attempt artifact; check before re-running. Double-tap Run still
+# starts two parallel builds (no concurrency block, by design).
+#
+# NO-RED5 re-check fixes (history; superseded where NO-RED6 above differs) (2027-01-01, Elias ordered full study, fix
+# all known errors; round-5 checkers: Actions, shell, payload).
+# No certain red was found on the default run (fresh Run,
+# run_simulator OFF, payload pushed first), but these wrongs in the
+# NO-RED4 fixes themselves are fixed here:
+# - Curl bounds corrected: --retry-max-time only stops STARTING a
+#   retry, so worst case is retry-max-time + one --max-time.
+#   Values now fit the step caps with room for unzip/installer/
+#   packaging (Vulkan 360, MoltenVK 240, fonts 120; simulator
+#   Package cap 15->20m to match device). A slow network now fails
+#   cleanly inside the caps instead of being killed mid-transfer;
+#   --max-time values (proven font-fix) are unchanged.
+# - Patch guard: cmake/+triplets (the cmake//triplets spelling
+#   applied and silently changed the cache key), b// and sub/../
+#   spellings in diff/rename/copy headers, and patches touching
+#   the overlay-blocked trees (.git/, vcpkg/, build/,
+#   iphone-ci-logs/, .vcpkg-cache/, .gitmodules) all red early.
+#   Validate also parses every patch as a real diff (hunk header
+#   counts must match body lines, headers well-formed, no binary
+#   patches), so a garbage patch body reds in Validate, not Apply.
+#   Patch applicability to the pinned tree is still only proven
+#   at Apply; first compile of patches 001/002 is still unproven.
+# - Hidden patches/documents (.hidden.patch, ..evil.patch) are
+#   rejected in Validate instead of validated-then-never-applied.
+#   .gitkeep as a directory anywhere, and stray directories in
+#   documents/ (only fonts/ may be a folder), red in Validate
+#   instead of late in Apply/Package. Forbidden extensions
+#   widened (.gz/.xz/.bz2/.zst/.dmg/.pkg/.exe/.dll/.so/.o/.lib/
+#   .framework/.app/.xcframework and more).
+# - parity-config.json must be a JSON object, strict JSON, with
+#   every flag false; document/README/patch version stamps must
+#   match build-info.env. A bumped BUILD with stale stamps or a
+#   flipped parity flag now reds instead of shipping mislabelled.
+# - Simulator uploads use if-no-files-found: error + hidden files
+#   (mirroring device), so empty evidence cannot vanish inside a
+#   green job and the retry can actually fire. Device/simulator
+#   summaries are gated on the Package/boot step outcome, not on
+#   a file merely existing (a killed Package step can leave a
+#   partial .ipa; the summary now says do not use it).
+# - Dead first-run README fallback step removed (Validate requires
+#   the payload README, so it could never run). IPA name requires
+#   GM_VERSION (no 2.1 fallback). build-info parser tolerates
+#   trailing spaces and indented comments. Signing-route wording
+#   is neutral until Elias decides the route.
+# - Upload promise stated honestly: adding patches/documents is
+#   upload-free; renaming/removing the named patches/documents,
+#   adding top-level entries, or touching cache-key/blocked
+#   trees still needs one workflow upload (named asserts are
+#   kept on purpose: they stop a deleted patch building green
+#   without its source change).
+# Sequence unchanged (superseded: NO-RED7 header adds .github/workflows/ on the default branch, fresh Run from the default branch): Muse pushes iphone-app payload first, Elias
+# uploads this file once, fresh Run, run_simulator OFF, tap once.
+# OFF does not guarantee no red; it only removes the simulator
+# job. Honest residual: first payload-patch compile on the pinned
+# tree is still unproven; no promise of green. Green = unsigned
+# IPA only, not exact Android parity; iPhone X proof still owed.
+# A run cancelled near the 6h job cap may still hold a usable
+# attempt artifact; check before re-running. Double-tap Run still
+# starts two parallel builds (no concurrency block, by design).
+#
+# NO-RED4 re-check fixes (history; superseded where NO-RED5 above differs) (2027-01-01, Elias asked again; 3 new
+# independent checkers: Actions, shell, payload). No certain red
+# was found on the default run (fresh Run, run_simulator OFF,
+# payload pushed first), but these wrongs are fixed here:
+# - Validate now checks shapes, not only names: overlay/patches/
+#   documents must be folders, README.md/parity-config.json files,
+#   patches only top-level non-empty *.patch (nested, .PATCH, .txt
+#   or garbage patches red early instead of silently skipping),
+#   named patches + documents files must exist, parity-config
+#   must be valid JSON, ..hidden top-level entries are caught.
+# - Patch cache-key guard is case-insensitive (APFS), catches
+#   diff --git/binary/copy headers, b/sub/../ paths, unreadable
+#   patches, and vcpkg-configuration.json (also overlay-blocked).
+# - Step summaries name the real -attempt<N> artifacts and the
+#   7-day expiry. Device uploads use if-no-files-found: error so
+#   green-with-no-artifact is impossible; hidden files included.
+#   Simulator retry is no longer continue-on-error (job still is).
+# - Curl retries bounded by --retry-max-time so slow networks
+#   cannot outlive step caps (superseded: values/claim corrected
+#   in NO-RED5 header above). build-info parser tolerates BOM,
+#   CRLF and whitespace-only blank lines. Forbidden payload
+#   extensions widened (.zip/.tar/.7z/.rar/.dylib/.a...).
+# - Plist writer requires GM_VERSION/GM_BUILD (no 10636 fallback);
+#   bundle-id assert is fixed-string. Failed cache restore drops
+#   the partial cache tree before Configure can use it.
+# - Overlay/documents type collisions vs the source tree and
+#   missing package inputs red in Validate/Apply, not Package.
+# Sequence unchanged (superseded: NO-RED7 header adds .github/workflows/ on the default branch, fresh Run from the default branch): Muse pushes iphone-app payload first, Elias
+# uploads this file once, fresh Run, run_simulator OFF, tap once.
+# Honest residual: first payload-patch compile on the pinned tree
+# is still unproven; no promise of green. Green = unsigned IPA
+# only, not exact Android parity; iPhone X proof still owed.
+#
+# NO-RED3 re-check fixes (Elias asked again; 3 new independent
+# checkers). Elias was partly right again; no certain red was found
+# on the default run, but these wrongs are fixed here:
+# - Empty/partial/duplicate build-info.env no longer passes with
+#   fallback 10636: VERSION and BUILD must each appear exactly once.
+# - iphone-app top level is allowlisted in early validation, so a typo'd
+#   folder (patch/ for patches/) reds fast instead of silently
+#   building without the source changes. documents/ shapes checked.
+# - Patch cache-key guard also catches --- headers, deletions,
+#   renames and b/./ paths. Simulator Vulkan step cap 10->15m so
+#   its 420s curl + unzip fits. ipa.log appends (tee -a) so minos
+#   evidence is not truncated. Artifact names carry the run attempt
+#   so a failed Re-run cannot overwrite a good IPA artifact.
+# - Stale header claims corrected below. Tap Run ONCE: there is no
+#   concurrency block, so a double tap starts two parallel builds.
+# Sequence unchanged (superseded: see NO-RED7 sequence): Muse pushes iphone-app payload first, Elias
+# uploads this file once, fresh Run, run_simulator OFF.
+#
+# NO-RED2 re-check fixes (2027-01-01, Elias asked again; 3 new
+# independent checkers + coordinator). Elias was partly right again:
+# - Device retry upload is NOT continue-on-error: if both uploads
+#   fail the run is honestly red, never green with no IPA artifact.
+# - Proven font-fix step caps restored (checkout/cache/Vulkan/fetch/
+#   package/upload). Step caps are ceilings; their sum intentionally
+#   exceeds the 360 job cap, which is the real bound. Trimming them
+#   to make a sum fit only added earlier-kill points on slow runs.
+# - Payload presence is asserted in early validation: missing/misplaced
+#   iphone-app fails fast instead of silently building the old
+#   font-fix IPA at fallback build 10636 (fallback since removed).
+#   Muse must push the
+#   iphone-app payload BEFORE Elias uploads/runs this file.
+# - Validate rejects patches touching cache-key files, and overlay
+#   blocklist also covers exact dir names. Curl gains
+#   --retry-connrefused; Vulkan curl --max-time 420 inside a 15m step.
+# - Concurrency block removed (a third dispatch could cancel a
+#   waiting run). Simulator Configure/Build caps trimmed for slack;
+#   a simulator timeout can still mark the run cancelled (it cannot
+#   fail the device IPA). Leave run_simulator OFF on the proof run.
+# NO-RED triple-check fixes (2027-01-01, 3 independent checkers):
+# - Simulator job defaults OFF: it is unproven/cold-cache and would
+#   likely show failed steps and hold the run for hours. Tick
+#   run_simulator only when simulator evidence is wanted.
+# - Retry artifact uploads were continue-on-error in that round;
+#   NO-RED2 removed that for the device retry (honest red if the
+#   IPA is not delivered). Simulator retry stays continue-on-error
+#   (superseded: NO-RED4/5 simulator retry is not continue-on-error).
+# - Device job cap 360 and step caps trimmed to fit (success path
+#   350); superseded by NO-RED2 header above.
+# - Vulkan SDK curl gets connect/total timeouts; overlay blocklist
+#   matches case-insensitively (APFS); simulator validate also
+#   rejects symlinks like device. Device cache key unchanged.
+
+# Manual start only. Uploading this file never starts a build, and
+# pushing iphone-app/ sources never starts a build. Elias taps
+# Run workflow; that is the only trigger. No secrets, no game files.
+#
+# ALL-AT-ONCE (this file): ONE upload replaces the Step3 workflow and
+# the separate simulator-test workflow. Two independent jobs:
+#   device    - the font-fix proven body + self-source IPA build
+#               (macos-15-intel). This job decides green/red.
+#   simulator - the unproven simulator evidence build (macos-15,
+#               Apple Silicon), same iphone-app payload, separate
+#               runner, separate cache key, separate artifact,
+#               continue-on-error: true. It cannot fail the device
+#               IPA; a simulator timeout can still mark the run
+#               cancelled. Honest reading: failed steps inside a
+#               green-ticked simulator job mean only the simulator
+#               evidence failed; read its artifact/summary. It is
+#               OFF by default; tick "run_simulator" only for
+#               simulator evidence (saves Mac minutes/cache space).
+# Cache safety: device cache key is byte-identical to Step3/font-fix
+# (warm cache kept); simulator uses its own vcpkg-ios-simulator-*
+# key, so the jobs never restore/save each other's cache. Both saves
+# are continue-on-error and only after a successful Configure.
+# Known residual: GitHub evicts repo caches over 10 GB (LRU); a large
+# simulator cache could one day evict the device cache and make the
+# next device build cold (slower, Configure cap 110m), not wrong.
+# Added vs Step3, device job only: symlink rejection in early
+# validation (after the two checkouts, before cache/Configure),
+# diagnostics.txt + step summary (continue-on-error, after
+# packaging). Validate/Apply and the if-no-files-found: error
+# upload CAN turn a build red, by design: that is the fail-fast
+# protection. Proven bodies match the green font-fix run except
+# the checker-required deltas noted in the NO-RED4/5/6 headers;
+# self-source steps are first-run code here.
+#
+# Audited fixes vs build-iphone-intel-fast.yml:
+# - vcpkg clone commit 42e4e33e (2026-07-06) is intentionally newer than
+#   the manifest builtin-baseline 533a5fda (2025-04-03): the ffmpeg
+#   8.1.1#2 override only exists in the newer versions database. Full
+#   clone kept; cache key now carries both SHAs.
+# - Only the DXVK submodule is fetched, not every reference submodule,
+#   and the build script's recursive submodule update is not used.
+# - pip tools pinned, no Homebrew installs at all. cmake==4.3.3 does
+#   not exist on PyPI (never published; the audited run died on it).
+#   Verified 2026-12-31 by pip download with Intel macOS + Python 3.12
+#   platform tags: cmake-4.3.2-py3-none-macosx_10_10_universal2.whl,
+#   ninja-1.13.2-py3-none-macosx_10_9_universal2.whl and
+#   meson-1.13.0-py3-none-any.whl all resolve and download.
+# - ccache shim removed: it cached nothing. SAGE_USE_CCACHE=OFF instead.
+# - Realistic timeouts: vcpkg manifest install happens in Configure.
+# - Cache save skipped on exact hit; binary found and copied to logs.
+# - DXVK nested submodules fetched: the cmake432 run reached Meson and
+#   died "Missing Vulkan-Headers" (vulkan/vulkan.h NO) because only the
+#   outer DXVK submodule was fetched. DXVK's meson.build uses its own
+#   include/vulkan + include/spirv header submodules when present and
+#   otherwise check_header()s the sysroot, which has no Vulkan headers;
+#   VULKAN_SDK alone never adds an include path to the Meson cross file.
+#   Fetching all four nested submodules (Vulkan-Headers, SPIRV-Headers,
+#   mingw-directx-headers, libdisplay-info) at their pinned commits is
+#   the upstream-intended layout; verified locally 2026-12-31.
+# Full-study fixes vs vkheaders (2026-12-31, 3 workers + upstream read):
+# - Job timeout 355 then (now 360; step allowances summed past the old 240 cap);
+#   Configure 110 / Build 140 for cold vcpkg + 1448 targets on 4 cores.
+# - vcpkg cache saved right after Configure (a red Build keeps it),
+#   buildtrees/packages pruned before Build, Vulkan installer dir deleted.
+# - Xcode 16.4 hard-required (no silent fallback under a lying cache key).
+# - No -g in RelWithDebInfo flags (proof only; disk/time on 14 GB SSD).
+# - DXVK dylibs + arm64 arch asserted, not masked by || true.
+# - persist-credentials off; vcpkg HEAD asserted; upload warn-only
+#   (superseded: uploads are now if-no-files-found: error).
+# - PKG_CONFIG_LIBDIR isolates DXVK Meson from host SDL2/GLFW .pc files
+#   (silent wrong-WSI risk) + SDL3.pc uppercase copy (pkg-config is
+#   case-sensitive; lowercase sdl3.pc only worked via APFS).
+# - glslangValidator hard-checked in the Vulkan step (DXVK requires it;
+#   fail in minute 2, not after vcpkg+configure).
+# - DXVK dylib proof uses real Meson output paths (_deps/dxvk-build-
+#   macos/src/...); the build-dir copies belong to an ALL target that
+#   --target z_generals never builds. All dylibs + otool -L in artifact.
+# - Inert CMAKE_XCODE_ATTRIBUTE signing flags removed (Ninja ignores).
+# Xcode-fix vs studied (2026-12-31, studied run #1 red in 14s):
+# preflight `xcodebuild -version | grep -q` under pipefail died with
+# Broken pipe: grep matched line 1 and closed the pipe, xcodebuild
+# crashed writing line 2, so a correct Xcode 16.4 failed the check.
+# Every early-closing pipe (grep -q / head / sed 1p on a producer)
+# is replaced by capture-first checks; no producer can be SIGPIPEd.
+# Same full study found more certain reds, also fixed here:
+# - Build line 1 `cp sdl3.pc SDL3.pc` dies on case-insensitive APFS
+#   (same file, cp exits 1) after burning all of Configure; the copy
+#   now only runs when SDL3.pc truly does not exist.
+# - Static artifact name 409s on any re-run (history; names now carry attempt).
+# - Cache restore/save timeouts were hard failures before Build;
+#   both are continue-on-error now, and vcpkg trees are pruned
+#   before the cache save (disk peak on the 14 GB SSD).
+# - Checkout/setup-python had no timeout cap; both capped at 5.
+# - Copying every .dylib into logs removed (basename collisions
+#   could overwrite the asserted DXVK dylibs; upload bloat).
+
+# STEP 2 after Xcode-fix green (36m34s, 2026-12-31): package the same
+# pinned iOS engine as an UNSIGNED .ipa Elias can free-sign/sideload on
+# his iPhone X, with Generals Mobile identity (bundle
+# com.eliasgenerals.zerohour, display "Generals Mobile", V2.1), Files-app
+# sharing for his OWN game files, embedded DXVK/SDL/OpenAL/MoltenVK,
+# Liberation fonts + dxvk.conf/Options.ini ship BESIDE the IPA in
+# iphone-documents-files/ for Elias to copy into Documents with his
+# game files. NO GameData/ in the bundle: upstream chdirs there if it
+# merely exists and tidy-deletes Documents .big files. NO game files
+# are bundled (asserted: zero .big in the IPA); engine uses Documents assets
+# (upstream --dev fallback).
+# This is NOT exact Android parity yet: no Elias launcher/December/
+# online/LAN/mods/cheats transplant in this file. It proves install +
+# boot + import + first skirmish on the X (W3 Phase 2 gate), which must
+# pass before transplant steps. Unsigned: free-signing with the
+# signing tool Elias chose (7-day expiry); it does not install as-is.
+#
+# STEP 3 (historical; payload contract superseded by the NO-RED7
+# header at the top of this file): same pinned engine, same
+# packaging, ONE structural change for self-source builds. This
+# workflow also checks out THIS repo
+# (Elias335244/generals-mobile-iphone, the dispatched commit)
+# into app/ and applies app/iphone-app/ (required, not optional):
+#   iphone-app/build-info.env   VERSION=/BUILD= for the IPA identity
+#   iphone-app/overlay/**       files copied over the upstream tree
+#   iphone-app/patches/*.patch  git-apply'ed (sorted) after overlay
+#   iphone-app/documents/**     copied into iphone-documents-files/
+#   iphone-app/README.md        payload contract (required file)
+#   iphone-app/parity-config.json gate record (required; Validate
+#                               checks object shape + all flags
+#                               false; values enable nothing)
+# Muse can push those non-workflow files with the contents API; Elias
+# only taps Run workflow. Pushing them triggers nothing (manual only).
+# Always use a fresh Run workflow, never Re-run: a re-run rebuilds the
+# old commit and would miss newly pushed sources.
+# If the payload is absent/mis-shaped (named patches/documents,
+# shapes, JSON, allowlist, stamps, hidden entries, patch guard),
+# early validation FAILS FAST by design (no silent font-fix IPA).
+# Adding patches/documents is upload-free; renaming/removing the
+# named ones, adding top-level entries, or touching cache-key or
+# blocked trees still needs one workflow upload.
+# PUBLIC REPO WARNING: anything in iphone-app/ is public forever.
+# No private Android patch stack, no cheat codes, no December logic,
+# no game files may be pushed there without Elias's explicit decision.
+# Validate rejects game/app/archive/binary files, symlinks and
+# >20MB files (see the Validate step for the exact list), and
+# overlay/patches may not touch cache-key or blocked trees.
+# Still NOT exact parity: no launcher/December/online/LAN/mods/cheats
+# transplant yet.
+#
+#
+# Simulator job adaptations (from build-iphone-simulator-test.yml,
+# unproven first build): inline triplet arm64-ios-simulator.cmake,
+# CMAKE_OSX_SYSROOT=iphonesimulator + VCPKG_TARGET_TRIPLET override,
+# MoltenVK ios-arm64_x86_64-simulator slice, dx8.cmake/meson cross
+# sysroot seds with early anchor asserts, CFBundleSupported-
+# Platforms=iPhoneSimulator, ad-hoc sign, boot + install + launch +
+# screenshot/log/crash evidence. Same iphone-app overlay/patches/
+# documents/build-info as the device job, applied before Configure,
+# with simulator anchors re-asserted after the overlay. No game
+# files bundled (zero .big asserted): launch evidence only, never
+# gameplay or device proof.
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_simulator:
+        description: "Tap Run ONCE. Leave OFF for the device IPA only. ON also runs the unproven simulator evidence job (cannot fail device IPA; red steps may show inside a green job, and it can hold the run for hours)"
+        type: boolean
+        default: false
+
+jobs:
+  device:
+    name: Device unsigned IPA (font-fix body + self-source first-run steps, Intel host)
+    runs-on: macos-15-intel
+    timeout-minutes: 360
+    env:
+      VULKAN_SDK_VERSION: "1.4.313.1"
+      VCPKG_COMMIT: "42e4e33e1505c9f47b58c21e0f557c1571b751ee"
+      VCPKG_BASELINE: "533a5fda5c0646d1771345fb572e759283444d5f"
+      VCPKG_ROOT: ${{ github.workspace }}/source/vcpkg
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/source/.vcpkg-cache,readwrite"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Checkout pinned iOS engine source (no submodules yet)
+        timeout-minutes: 5
+        uses: actions/checkout@v6
+        with:
+          repository: ammaarreshi/Generals-Mac-iOS-iPad
+          ref: c5c8c4d3e757033d9ab464f6bd6e15e91e0e742f
+          path: source
+          submodules: false
+          persist-credentials: false
+
+      - name: Checkout this repo (iphone-app sources, no credentials kept)
+        timeout-minutes: 5
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: app
+          persist-credentials: false
+
+      - name: Validate iphone-app sources early 1/3 payload shape (fail fast, not after Build)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          GM_VERSION=""
+          GM_BUILD=""
+          {
+            echo "app repo commit: ${{ github.sha }}"
+            if [ ! -f app/iphone-app/build-info.env ]; then
+              echo "app/iphone-app/build-info.env missing: payload not pushed or misplaced; refusing silent old-IPA build"
+              exit 1
+            fi
+            if [ ! -d app/iphone-app ]; then
+              echo "app/iphone-app absent"
+              exit 1
+            else
+              python3 - <<'PY' || { echo "iphone-app filenames may not contain a newline or carriage return (line-based checks would misread them)"; exit 1; }
+          import os, sys
+          for root, dirs, files in os.walk("app/iphone-app"):
+              for name in dirs + files:
+                  if "\n" in name or "\r" in name:
+                      print("bad filename with newline/CR:", repr(os.path.join(root, name)))
+                      sys.exit(1)
+          PY
+              for entry in app/iphone-app/* app/iphone-app/.[!.]* app/iphone-app/..?*; do
+                [ -e "${entry}" ] || continue
+                case "${entry##*/}" in
+                  build-info.env|overlay|patches|documents|README.md|parity-config.json|app-icon.png.b64) ;;
+                  *) echo "unexpected iphone-app top-level entry: ${entry} (typo? allowed: build-info.env overlay patches documents README.md parity-config.json app-icon.png.b64)"; exit 1 ;;
+                esac
+              done
+              for d in overlay patches documents; do
+                [ -d "app/iphone-app/${d}" ] || { echo "iphone-app/${d} must be a folder (missing or wrong type)"; exit 1; }
+              done
+              for f in README.md parity-config.json app-icon.png.b64; do
+                [ -f "app/iphone-app/${f}" ] || { echo "iphone-app/${f} must be a file"; exit 1; }
+              done
+              python3 - <<'PY' || { echo "app-icon.png.b64 must be the exact 1024x1024 Telegram/phone icon (strict base64, 139713 bytes, pinned SHA-256)"; exit 1; }
+          import base64, hashlib, re, struct, sys
+          raw = open("app/iphone-app/app-icon.png.b64", "rb").read()
+          try:
+              text = raw.decode("ascii")
+          except UnicodeDecodeError:
+              sys.exit("app-icon.png.b64 is not ASCII text")
+          if not text.endswith("\n") or "\r" in text:
+              sys.exit("app-icon.png.b64 must be LF lines ending with a newline")
+          lines = text[:-1].split("\n")
+          if any(len(x) != 76 for x in lines[:-1]) or not (1 <= len(lines[-1]) <= 76):
+              sys.exit("app-icon.png.b64 lines must be 76 columns (last line shorter)")
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", "".join(lines)):
+              sys.exit("app-icon.png.b64 has non-base64 characters or bad padding")
+          try:
+              png = base64.b64decode("".join(lines), validate=True)
+          except Exception as e:
+              sys.exit(f"app-icon.png.b64 does not decode: {e}")
+          if len(png) != 139713:
+              sys.exit(f"decoded icon is {len(png)} bytes, expected 139713")
+          digest = hashlib.sha256(png).hexdigest()
+          if digest != "50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc":
+              sys.exit(f"decoded icon SHA-256 {digest} is not the exact Telegram/phone icon")
+          if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR":
+              sys.exit("decoded icon is not a PNG with IHDR first")
+          width, height = struct.unpack(">II", png[16:24])
+          if (width, height) != (1024, 1024):
+              sys.exit(f"decoded icon is {width}x{height}, expected 1024x1024")
+          print("app icon ok: app-icon.png.b64 decodes to exact 1024x1024 icon, 139713 bytes, SHA-256 pinned")
+          PY
+              python3 - <<'PY' || { echo "parity-config.json must match the strict known schema at every depth, with every flag false (gates unproven)"; exit 1; }
+          import json, sys
+          def bad_const(x):
+              raise ValueError(x)
+          def no_dupes(pairs):
+              obj = {}
+              for k, v in pairs:
+                  if k in obj:
+                      raise ValueError(f"duplicate JSON key {k!r}")
+                  obj[k] = v
+              return obj
+          F, T, N, I = False, "text", None, "posint"
+          SCHEMA = {
+              "catalog": {
+                  "catalog_url": N,
+                  "download": {
+                      "atomic_install_temp_then_rename": F,
+                      "background_url_session": F,
+                      "resume": F,
+                      "show_percent_speed_time_left": F,
+                      "verify_size_and_sha256_before_install": F},
+                  "enabled": F, "gate": T,
+                  "mixing": {
+                      "install_inside_mod_page": F,
+                      "mod_off_turns_pack_off": F,
+                      "pack_requires_both_bases_installed": F,
+                      "same_pack_both_players_own_bases": F},
+                  "rehosting": T},
+              "cheats": {"codes_in_public_repo": F, "enabled": F,
+                         "gate": T, "matrix": T},
+              "december_online": {"enabled": F, "gate": T,
+                                  "identity": T, "ui_data_enabled": F},
+              "distribution": {
+                  "app_store_promised": F,
+                  "background_match_continuation_promised": F,
+                  "route": T},
+              "lan": {"auto_discovery_enabled": F,
+                      "auto_discovery_gate": T,
+                      "bonjour_ios_to_ios_fallback": T,
+                      "direct_connect_enabled": F,
+                      "direct_connect_gate": T,
+                      "public_lan": F},
+              "memory": {"critical_footprint_mib": I,
+                         "device_class_ram_gb": I, "note": T,
+                         "storage_margin_mib": I,
+                         "warn_footprint_mib": I},
+              "note": T, "schema": 1}
+          def check(o, schema, path):
+              if isinstance(schema, dict):
+                  if not isinstance(o, dict) or set(o) != set(schema):
+                      print("parity keys mismatch at", path or "<top>")
+                      return False
+                  return all(check(o[k], schema[k], f"{path}.{k}")
+                             for k in schema)
+              if schema is F:
+                  ok = o is False
+              elif schema is N:
+                  ok = o is None
+              elif schema == T:
+                  ok = isinstance(o, str) and bool(o.strip())
+              elif schema == I:
+                  ok = type(o) is int and o > 0
+              else:
+                  ok = type(o) is int and o == schema
+              if not ok:
+                  print("parity value mismatch at", path, repr(o)[:60])
+              return ok
+          try:
+              cfg = json.load(open("app/iphone-app/parity-config.json"),
+                              parse_constant=bad_const,
+                              object_pairs_hook=no_dupes)
+          except Exception as e:
+              print("parity-config.json unreadable:", e)
+              sys.exit(1)
+          sys.exit(0 if check(cfg, SCHEMA, "") else 1)
+          PY
+              nested="$(find app/iphone-app/patches -mindepth 2 -print)"
+              [ -z "${nested}" ] || { echo "patches must be top-level *.patch files:"; printf '%s\n' "${nested}"; exit 1; }
+              hidden="$(find app/iphone-app/patches app/iphone-app/documents -name '.*' ! -name '.gitkeep' -print)"
+              [ -z "${hidden}" ] || { echo "hidden entries in patches/documents are never applied/shipped cleanly; rename:"; printf '%s\n' "${hidden}"; exit 1; }
+              badkeep="$(find app/iphone-app -name '.gitkeep' ! -type f -print)"
+              [ -z "${badkeep}" ] || { echo ".gitkeep must be a regular file:"; printf '%s\n' "${badkeep}"; exit 1; }
+              docdirs="$(find app/iphone-app/documents -mindepth 1 -type d ! -path 'app/iphone-app/documents/fonts' -print)"
+              [ -z "${docdirs}" ] || { echo "documents/ may contain files and fonts/ only; stray folders:"; printf '%s\n' "${docdirs}"; exit 1; }
+              for pf in app/iphone-app/patches/* app/iphone-app/patches/.[!.]* app/iphone-app/patches/..?*; do
+                [ -e "${pf}" ] || continue
+                case "${pf##*/}" in
+                  .gitkeep) ;;
+                  .*) echo "hidden patch would never apply: ${pf}"; exit 1 ;;
+                esac
+                case "${pf}" in
+                  *.patch) [ -f "${pf}" ] && [ -s "${pf}" ] || { echo "patch must be a non-empty file: ${pf}"; exit 1; }
+                    grep -q '^diff --git ' "${pf}" || { echo "patch has no diff header (garbage?): ${pf}"; exit 1; } ;;
+                  */.gitkeep) [ -f "${pf}" ] || { echo ".gitkeep must be a file: ${pf}"; exit 1; } ;;
+                  *) echo "unexpected file in patches/ (only *.patch applies): ${pf}"; exit 1 ;;
+                esac
+              done
+              for pf in 001-ios-first-run-and-scale-diagnostics.patch 002-ios-memory-diagnostics.patch; do
+                [ -s "app/iphone-app/patches/${pf}" ] || { echo "missing/empty patch: ${pf}"; exit 1; }
+              done
+              for df in README-FIRST-RUN.txt TEST-CHECKLIST.txt CREDITS.txt PARITY-READINESS.txt; do
+                [ -f "app/iphone-app/documents/${df}" ] || { echo "missing documents/${df}"; exit 1; }
+              done
+              python3 - <<'PY' || { echo "named patch/document names must match case-exactly (APFS is case-insensitive)"; exit 1; }
+          import os, sys
+          named = {
+              "app/iphone-app/patches": ["001-ios-first-run-and-scale-diagnostics.patch",
+                                         "002-ios-memory-diagnostics.patch"],
+              "app/iphone-app/documents": ["README-FIRST-RUN.txt", "TEST-CHECKLIST.txt",
+                                           "CREDITS.txt", "PARITY-READINESS.txt"],
+          }
+          optional = {"app/iphone-app/patches": [".gitkeep"],
+                      "app/iphone-app/documents": ["fonts", "dxvk.conf", "Options.ini", ".gitkeep"]}
+          for folder, names in named.items():
+              entries = os.listdir(folder)
+              if any(e.lower() == "002-ios-memory-and-touch-diagnostics.patch" for e in entries):
+                  print("stale patch name 002-ios-memory-and-touch-diagnostics.patch: delete it, the patch is now 002-ios-memory-diagnostics.patch")
+                  sys.exit(1)
+              for name in names:
+                  if name not in entries:
+                      print(f"missing exact-case {folder}/{name} (listing: {sorted(entries)})")
+                      sys.exit(1)
+              lowered = {n.lower(): n for n in names + optional[folder]}
+              for entry in entries:
+                  want = lowered.get(entry.lower())
+                  if want is not None and entry != want:
+                      print(f"wrong-case {folder}/{entry}, must be exactly {want}")
+                      sys.exit(1)
+          PY
+            fi
+          } | tee source/iphone-ci-logs/overlay.log
+
+      - name: Validate iphone-app sources early 2/3 patch structure (fail fast, not after Build)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          {
+              python3 - app/iphone-app/patches/*.patch <<'PY' || { echo "patch diff-structure check failed (see above)"; exit 1; }
+          import re, sys
+          BLOCKED = {"vcpkg.json", "vcpkg-configuration.json", "cmakepresets.json",
+                     ".gitmodules", ".git", ".github", ".gitattributes",
+                     ".gitignore", "vcpkg", "build", "iphone-ci-logs",
+                     ".vcpkg-cache"}
+          def check_path(p, where):
+              if p == "/dev/null":
+                  return p
+              if p.startswith('"') or p.startswith("/") or "\\" in p \
+                      or p != p.strip() or any(ord(c) < 32 or ord(c) == 127
+                                               for c in p):
+                  raise ValueError(f"{where}: quoted/absolute/backslash/control path {p!r}")
+              parts = p.split("/")
+              if any(s in ("", ".", "..") for s in parts):
+                  raise ValueError(f"{where}: bad path spelling {p!r}")
+              low = [s.lower() for s in parts]
+              if low[0] in BLOCKED or low[:2] == ["cmake", "triplets"] \
+                      or any(s in (".git", ".github", ".gitattributes",
+                                   ".gitignore") for s in low):
+                  raise ValueError(f"{where}: blocked/cache-key path {p!r}")
+              return p
+          def strip_prefix(p, prefix, where):
+              if p == "/dev/null":
+                  return p
+              if not p.startswith(prefix):
+                  raise ValueError(f"{where}: path must start {prefix}: {p!r}")
+              return check_path(p[len(prefix):], where)
+          def header_path(ln, prefix, where):
+              # ---/+++ path, optionally followed by a tab timestamp.
+              rest = ln[len(prefix):]
+              p, tab, stamp = rest.partition("\t")
+              if tab and (not stamp or "\t" in stamp):
+                  raise ValueError(f"{where}: malformed tab timestamp {ln[:60]!r}")
+              return p
+          def no_leading_zero(tok):
+              return len(tok) == 1 or not tok.startswith("0")
+          HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@( .+)?$")
+          MODE_EXT = ("new file mode ", "deleted file mode ", "old mode ",
+                      "new mode ")
+          MODES = {"100644", "100755"}
+          for fname in sys.argv[1:]:
+              try:
+                  raw = open(fname, "rb").read()
+                  if b"\r" in raw:
+                      raise ValueError("CR/CRLF in patch: payload patches must be LF (a CRLF patch reds at Apply against LF sources)")
+                  if b"\x00" in raw:
+                      raise ValueError("NUL byte in patch: payload patches are text (binary patches are not allowed)")
+                  if not raw.endswith(b"\n"):
+                      raise ValueError("patch does not end with a newline (git apply: corrupt patch)")
+                  lines = raw.decode("utf-8").splitlines()
+                  i, files, hunks = 0, 0, 0
+                  seen_blocks = set(); any_change = False
+                  if not lines:
+                      raise ValueError("empty patch")
+                  while i < len(lines):
+                      if not lines[i].startswith("diff --git "):
+                          raise ValueError(f"line {i+1}: expected diff --git header, got {lines[i][:60]!r}")
+                      toks = lines[i][len("diff --git "):].split(" ")
+                      if len(toks) != 2:
+                          raise ValueError(f"line {i+1}: malformed diff --git header (unquoted space-free a/ b/ paths only)")
+                      diff_old = strip_prefix(toks[0], "a/", fname)
+                      diff_new = strip_prefix(toks[1], "b/", fname)
+                      old_p, new_p = diff_old, diff_new
+                      diff_start = i
+                      i += 1; files += 1; delta = 0
+                      rf = rt = cf = ct = None; modes = {}
+                      index_seen = sim = dissim = None
+                      while i < len(lines) and not lines[i].startswith(("--- ", "+++ ", "@@ ", "diff --git ")):
+                          ln = lines[i]
+                          if ln.startswith(("GIT binary patch", "Binary files ")):
+                              raise ValueError(f"line {i+1}: binary patches are not allowed")
+                          if ln.startswith("rename from "):
+                              if rf is not None:
+                                  raise ValueError(f"line {i+1}: duplicate rename from")
+                              rf = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("rename to "):
+                              if rt is not None:
+                                  raise ValueError(f"line {i+1}: duplicate rename to")
+                              rt = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("copy from "):
+                              if cf is not None:
+                                  raise ValueError(f"line {i+1}: duplicate copy from")
+                              cf = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("copy to "):
+                              if ct is not None:
+                                  raise ValueError(f"line {i+1}: duplicate copy to")
+                              ct = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith(MODE_EXT):
+                              mm = re.fullmatch(r"(new file|deleted file|old|new) mode (100644|100755)", ln)
+                              if not mm:
+                                  raise ValueError(f"line {i+1}: malformed/disallowed mode line {ln[:60]!r} (exact 100644/100755 only; no symlink 120000 or gitlink 160000)")
+                              if mm.group(1) in modes:
+                                  raise ValueError(f"line {i+1}: duplicate {mm.group(1)} mode line")
+                              modes[mm.group(1)] = mm.group(2)
+                          elif ln.startswith("index "):
+                              if index_seen is not None:
+                                  raise ValueError(f"line {i+1}: duplicate index line")
+                              if not re.fullmatch(r"index [0-9a-fA-F]{4,64}\.\.[0-9a-fA-F]{4,64}( (100644|100755))?", ln):
+                                  raise ValueError(f"line {i+1}: malformed index line {ln[:60]!r} (exact index <hex>..<hex>[ 100644|100755])")
+                              index_seen = ln
+                          elif ln.startswith(("similarity index ", "dissimilarity index ")):
+                              sm = re.fullmatch(r"(similarity|dissimilarity) index (\d+)%", ln)
+                              if not sm or not no_leading_zero(sm.group(2)) \
+                                      or int(sm.group(2)) > 100:
+                                  raise ValueError(f"line {i+1}: malformed {ln.split(' ')[0]} line {ln[:60]!r} (exact index NN%, 0-100)")
+                              if sm.group(1) == "similarity":
+                                  if sim is not None:
+                                      raise ValueError(f"line {i+1}: duplicate similarity index line")
+                                  sim = int(sm.group(2))
+                              else:
+                                  if dissim is not None:
+                                      raise ValueError(f"line {i+1}: duplicate dissimilarity index line")
+                                  dissim = int(sm.group(2))
+                          else:
+                              raise ValueError(f"line {i+1}: unexpected header {ln[:60]!r}")
+                          i += 1
+                      if (rf is None) != (rt is None) or (cf is None) != (ct is None):
+                          raise ValueError("rename/copy from and to must appear as a pair")
+                      if rf is not None and cf is not None:
+                          raise ValueError("rename and copy headers mixed in one file diff")
+                      renamed = rf is not None or cf is not None
+                      if renamed:
+                          old_p = rf if rf is not None else cf
+                          new_p = rt if rt is not None else ct
+                          if (diff_old, diff_new) != (old_p, new_p):
+                              raise ValueError("diff --git paths do not match rename/copy from/to paths")
+                          if old_p == new_p and not (rf is not None and dissim is not None):
+                              raise ValueError("rename/copy to the same path (only a dissimilarity break-rewrite rename may keep the path)")
+                      elif old_p != new_p:
+                          raise ValueError("a/ and b/ paths differ without rename/copy")
+                      if (sim is not None or dissim is not None) and not renamed:
+                          raise ValueError("similarity/dissimilarity index without rename/copy")
+                      if sim is not None and dissim is not None:
+                          raise ValueError("similarity and dissimilarity index in one file diff")
+                      if "new file" in modes and "deleted file" in modes:
+                          raise ValueError("new file and deleted file mode in one file diff")
+                      if ("old" in modes or "new" in modes) and \
+                              ("new file" in modes or "deleted file" in modes):
+                          raise ValueError("old/new mode combined with new/deleted file mode")
+                      if renamed and ("new file" in modes or "deleted file" in modes):
+                          raise ValueError("rename/copy combined with new/deleted file mode")
+                      mode_change = set(modes) == {"old", "new"} \
+                          and modes["old"] != modes["new"]
+                      old_null = new_null = None
+                      if i < len(lines) and lines[i].startswith(("--- ", "+++ ")):
+                          if not lines[i].startswith("--- "):
+                              raise ValueError(f"line {i+1}: +++ without preceding ---")
+                          p = header_path(lines[i], "--- ", fname)
+                          old_null = p == "/dev/null"
+                          if not old_null and strip_prefix(p, "a/", fname) != old_p:
+                              raise ValueError(f"line {i+1}: --- path does not match diff/rename header")
+                          i += 1
+                          if i >= len(lines) or not lines[i].startswith("+++ "):
+                              raise ValueError("--- without following +++")
+                          p = header_path(lines[i], "+++ ", fname)
+                          new_null = p == "/dev/null"
+                          if not new_null and strip_prefix(p, "b/", fname) != new_p:
+                              raise ValueError(f"line {i+1}: +++ path does not match diff/rename header")
+                          i += 1
+                          if old_null and new_null:
+                              raise ValueError("--- and +++ are both /dev/null")
+                          if renamed and (old_null or new_null):
+                              raise ValueError("rename/copy with /dev/null ---/+++ path")
+                          if old_null and "new file" not in modes:
+                              raise ValueError("--- /dev/null without new file mode (create shape git apply rejects)")
+                          if "new file" in modes and not old_null:
+                              raise ValueError("new file mode but --- is not /dev/null")
+                          if "deleted file" in modes and not new_null:
+                              raise ValueError("deleted file mode but +++ is not /dev/null")
+                      creating = "new file" in modes
+                      deleting = "deleted file" in modes or new_null is True
+                      file_hunks = 0; prev_old_end = None
+                      while i < len(lines) and lines[i].startswith("@@ "):
+                          if old_null is None:
+                              raise ValueError(f"line {i+1}: hunk without ---/+++ header (git apply: patch fragment without header)")
+                          m = HUNK.match(lines[i])
+                          if not m or not all(no_leading_zero(g) for g in m.groups()[:4] if g):
+                              raise ValueError(f"line {i+1}: malformed hunk header {lines[i][:60]!r}")
+                          o_start = int(m.group(1)); o_cnt = int(m.group(2) or 1)
+                          n_start = int(m.group(3)); n_cnt = int(m.group(4) or 1)
+                          if o_cnt == 0 and n_cnt == 0:
+                              raise ValueError(f"line {i+1}: hunk with both counts zero")
+                          if (o_cnt > 0 and o_start == 0) or (n_cnt > 0 and n_start == 0):
+                              raise ValueError(f"line {i+1}: hunk start 0 with a non-zero count")
+                          if max(o_start, o_cnt, n_start, n_cnt) > 2147483647 \
+                                  or o_start + o_cnt > 2147483647 \
+                                  or n_start + n_cnt > 2147483647:
+                              raise ValueError(f"line {i+1}: hunk start/count out of range")
+                          if creating and (o_start != 0 or o_cnt != 0):
+                              raise ValueError(f"line {i+1}: new-file hunk must have old start/count 0")
+                          if deleting and n_cnt != 0:
+                              raise ValueError(f"line {i+1}: deleted-file hunk must have new count 0")
+                          want_n = o_start + delta + (1 if o_cnt == 0 else -1 if n_cnt == 0 else 0)
+                          if n_start != want_n:
+                              raise ValueError(f"line {i+1}: hunk new-start arithmetic wrong (want +{want_n})")
+                          if prev_old_end is not None and o_start < prev_old_end:
+                              raise ValueError(f"line {i+1}: hunks overlap or are out of order")
+                          prev_old_end = o_start + o_cnt if o_cnt else o_start
+                          i += 1; seen_o = seen_n = 0; changes = 0
+                          prev = None; mark_o = mark_n = False
+                          while seen_o < o_cnt or seen_n < n_cnt:
+                              if i >= len(lines):
+                                  raise ValueError("hunk body truncated")
+                              ln = lines[i]
+                              if ln.startswith("\\"):
+                                  if ln != "\\ No newline at end of file":
+                                      raise ValueError(f"line {i+1}: garbage backslash line in hunk {ln[:60]!r}")
+                                  if prev == "-" and not mark_o:
+                                      mark_o = True
+                                  elif prev == "+" and not mark_n:
+                                      mark_n = True
+                                  else:
+                                      raise ValueError(f"line {i+1}: no-newline marker not after a -/+ line, or repeated on one side")
+                                  prev = "\\"; i += 1; continue
+                              if ln == "":
+                                  raise ValueError(f"line {i+1}: empty line in hunk body (empty context is a single space; git apply: corrupt patch)")
+                              kind = ln[0]
+                              if kind not in (" ", "-", "+"):
+                                  raise ValueError(f"line {i+1}: garbage in hunk body {ln[:60]!r}")
+                              if mark_n:
+                                  raise ValueError(f"line {i+1}: hunk body after new-side no-newline marker")
+                              if mark_o and kind != "+":
+                                  raise ValueError(f"line {i+1}: context/old line after old-side no-newline marker")
+                              if kind == " ":
+                                  seen_o += 1; seen_n += 1
+                              elif kind == "-":
+                                  seen_o += 1; changes += 1
+                              else:
+                                  seen_n += 1; changes += 1
+                              if seen_o > o_cnt or seen_n > n_cnt:
+                                  raise ValueError(f"line {i+1}: hunk body longer than header counts")
+                              prev = kind; i += 1
+                          if i < len(lines) and lines[i].startswith("\\"):
+                              if lines[i] != "\\ No newline at end of file":
+                                  raise ValueError(f"line {i+1}: garbage backslash line after hunk {lines[i][:60]!r}")
+                              if prev == "-" and not mark_o:
+                                  mark_o = True
+                              elif prev == "+" and not mark_n:
+                                  mark_n = True
+                              else:
+                                  raise ValueError(f"line {i+1}: no-newline marker not after a -/+ line, or repeated on one side")
+                              i += 1
+                          if changes == 0:
+                              raise ValueError("hunk with only context lines (git apply: corrupt patch)")
+                          delta += n_cnt - o_cnt; hunks += 1; file_hunks += 1
+                      if file_hunks == 0 and not renamed and not mode_change \
+                              and not creating and "deleted file" not in modes:
+                          raise ValueError("file diff with no hunks (only rename/copy, a differing old+new mode pair, or new/deleted file may have none)")
+                      block = tuple(lines[diff_start:i])
+                      if block in seen_blocks:
+                          raise ValueError("duplicate identical file diff in one patch")
+                      seen_blocks.add(block)
+                      if file_hunks or renamed or mode_change or creating or "deleted file" in modes:
+                          any_change = True
+                  if files == 0 or not any_change:
+                      raise ValueError("no file diff / no hunks, rename, copy, mode change or new/deleted file")
+              except (ValueError, UnicodeDecodeError, OSError) as e:
+                  print(f"bad patch {fname}: {e}")
+                  sys.exit(1)
+              print(f"patch structure ok: {fname}")
+          PY
+          } | tee -a source/iphone-ci-logs/overlay.log
+
+      - name: Validate iphone-app sources early 3/3 files and build-info (fail fast, not after Build)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          GM_VERSION=""
+          GM_BUILD=""
+          {
+              if [ -d app/iphone-app/documents/fonts ]; then
+                notfile="$(find app/iphone-app/documents/fonts -mindepth 1 ! -type f -print)"
+                [ -z "${notfile}" ] || { echo "documents/fonts must contain files only:"; printf '%s\n' "${notfile}"; exit 1; }
+              fi
+              find app/iphone-app/overlay -mindepth 1 -print > /tmp/overlay-entries.txt
+              while IFS= read -r f; do
+                rel="${f#app/iphone-app/overlay/}"
+                if [ -L "source/${rel}" ]; then echo "overlay over source symlink (copy would write through it): ${rel}"; exit 1; fi
+                if [ -d "${f}" ] && [ -f "source/${rel}" ]; then echo "overlay folder over source file: ${rel}"; exit 1; fi
+                if [ -f "${f}" ] && [ -d "source/${rel}" ]; then echo "overlay file over source folder: ${rel}"; exit 1; fi
+              done < /tmp/overlay-entries.txt
+              if [ -e app/iphone-app/documents/fonts ] && [ ! -d app/iphone-app/documents/fonts ]; then
+                echo "documents/fonts must be a folder"; exit 1
+              fi
+              for df in dxvk.conf Options.ini; do
+                if [ -e "app/iphone-app/documents/${df}" ] && [ ! -f "app/iphone-app/documents/${df}" ]; then
+                  echo "documents/${df} must be a file"; exit 1
+                fi
+              done
+              echo "iphone-app files:"
+              find app/iphone-app -type f -print | sort
+              bad="$(find app/iphone-app \( -iname '*.big' -o -iname '*.apk' -o -iname '*.ipa' -o -iname '*.zip' -o -iname '*.tar' -o -iname '*.tar.gz' -o -iname '*.tgz' -o -iname '*.7z' -o -iname '*.rar' -o -iname '*.dylib' -o -iname '*.a' -o -iname '*.gz' -o -iname '*.xz' -o -iname '*.bz2' -o -iname '*.tbz2' -o -iname '*.zst' -o -iname '*.dmg' -o -iname '*.pkg' -o -iname '*.exe' -o -iname '*.dll' -o -iname '*.so' -o -iname '*.o' -o -iname '*.lib' -o -iname '*.framework' -o -iname '*.app' -o -iname '*.xcframework' \) -print)"
+              if [ -n "${bad}" ]; then
+                echo "forbidden game/app archive in iphone-app:"; printf '%s\n' "${bad}"; exit 1
+              fi
+              links="$(find app/iphone-app -type l -print)"
+              if [ -n "${links}" ]; then
+                echo "symlink in iphone-app (not allowed):"; printf '%s\n' "${links}"; exit 1
+              fi
+              big="$(find app/iphone-app -type f -size +20M -print)"
+              if [ -n "${big}" ]; then
+                echo "file over 20MB in iphone-app (sources only):"; printf '%s\n' "${big}"; exit 1
+              fi
+              if [ -d app/iphone-app/overlay ]; then
+                find app/iphone-app/overlay -mindepth 1 -print > /tmp/overlay-files.txt
+                while IFS= read -r f; do
+                  rel="${f#app/iphone-app/overlay/}"
+                  rel_lower="$(printf '%s' "${rel}" | tr '[:upper:]' '[:lower:]')"
+                  case "${rel_lower}" in
+                    .git|.git/*|.github|.github/*|.gitattributes|.gitignore|*/.git|*/.git/*|*/.github|*/.github/*|*/.gitattributes|*/.gitignore|vcpkg|vcpkg/*|build|build/*|iphone-ci-logs|iphone-ci-logs/*|.vcpkg-cache|.vcpkg-cache/*|.gitmodules|vcpkg.json|vcpkg-configuration.json|cmakepresets.json|cmake/triplets|cmake/triplets/*)
+                      echo "overlay may not touch: ${rel}"; exit 1 ;;
+                  esac
+                done < /tmp/overlay-files.txt
+              fi
+              if [ -d app/iphone-app/patches ]; then
+                for pf in app/iphone-app/patches/*.patch; do
+                  [ -e "${pf}" ] || continue
+                  set +e
+                  grep -iE '^(diff --git|---|\+\+\+) "?[ab]/+(\./|[^ "]+/\.\./)*(vcpkg\.json|vcpkg-configuration\.json|CMakePresets\.json|cmake/+triplets|\.gitmodules|\.github|\.gitattributes|\.gitignore|\.git|vcpkg|build|iphone-ci-logs|\.vcpkg-cache)(/|[[:space:]]|"|$)|^(rename|copy) (from|to) "?(//*|\./|[^ "]+/\.\./)*(vcpkg\.json|vcpkg-configuration\.json|CMakePresets\.json|cmake/+triplets|\.gitmodules|\.github|\.gitattributes|\.gitignore|\.git|vcpkg|build|iphone-ci-logs|\.vcpkg-cache)(/|"|$)|^(diff --git|---|\+\+\+|rename (from|to)|copy (from|to)) [^ "]+/(\.git|\.github|\.gitattributes|\.gitignore)(/|[[:space:]]|"|$)' "${pf}" >/dev/null
+                  grc=$?
+                  set -e
+                  if [ "${grc}" -gt 1 ]; then echo "cannot read patch file: ${pf}"; exit 1; fi
+                  if [ "${grc}" -eq 0 ]; then echo "patch may not touch cache-key/blocked files: ${pf}"; exit 1; fi
+                done
+              fi
+              seen_version=0
+              seen_build=0
+              while IFS='=' read -r key value || [ -n "${key}" ]; do
+                value="${value%$'\r'}"
+                key="${key%$'\r'}"
+                key="${key#$'\xef\xbb\xbf'}"
+                key="${key#"${key%%[![:space:]]*}"}"
+                key="${key%"${key##*[![:space:]]}"}"
+                value="${value#"${value%%[![:space:]]*}"}"
+                value="${value%"${value##*[![:space:]]}"}"
+                case "${key}" in
+                  ''|'#'*) continue ;;
+                  *[![:space:]]*) ;;
+                  *) continue ;;
+                esac
+                case "${key}" in
+                  VERSION) seen_version=$((seen_version+1)); GM_VERSION="${value}" ;;
+                  BUILD) seen_build=$((seen_build+1)); GM_BUILD="${value}" ;;
+                  ''|'#'*) ;;
+                  *) echo "unknown build-info key: ${key}"; exit 1 ;;
+                esac
+              done < app/iphone-app/build-info.env
+              if [ "${seen_version}" -ne 1 ] || [ "${seen_build}" -ne 1 ]; then
+                echo "build-info.env must contain VERSION and BUILD exactly once each (saw VERSION x${seen_version}, BUILD x${seen_build})"
+                exit 1
+              fi
+              python3 - "${GM_VERSION}" "${GM_BUILD}" <<'PY' || { echo "every version stamp must match build-info exactly (one updated stamp beside stale stamps is a mismatch)"; exit 1; }
+          import re, sys
+          want = f"V{sys.argv[1]} build {sys.argv[2]}"
+          files = [f"app/iphone-app/documents/{d}" for d in
+                   ("README-FIRST-RUN.txt", "TEST-CHECKLIST.txt",
+                    "CREDITS.txt", "PARITY-READINESS.txt")]
+          files += ["app/iphone-app/README.md",
+                    "app/iphone-app/patches/001-ios-first-run-and-scale-diagnostics.patch",
+                    "app/iphone-app/patches/002-ios-memory-diagnostics.patch"]
+          for f in files:
+              try:
+                  text = open(f, encoding="utf-8").read()
+              except Exception as e:
+                  print(f, e); sys.exit(1)
+              stamps = re.findall(r"V\d+\.\d+(?:\.\d+)? build \d+", text)
+              if not stamps or set(stamps) != {want}:
+                  print(f, "stamps", stamps, "want only", want); sys.exit(1)
+          PY
+              find app/iphone-app -type f -print | sort > /tmp/iphone-app-files.txt
+              while IFS= read -r f; do
+                shasum -a 256 "${f}"
+              done < /tmp/iphone-app-files.txt
+            echo "GM_VERSION=${GM_VERSION} GM_BUILD=${GM_BUILD}"
+            # Brace block piped to tee runs in a subshell: hand the
+            # parsed values back through files, not variables.
+            printf '%s' "${GM_VERSION}" > /tmp/gm-version.txt
+            printf '%s' "${GM_BUILD}" > /tmp/gm-build.txt
+          } | tee -a source/iphone-ci-logs/overlay.log
+          GM_VERSION="$(cat /tmp/gm-version.txt)"
+          GM_BUILD="$(cat /tmp/gm-build.txt)"
+          if ! [[ "${GM_VERSION}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "bad VERSION in build-info.env: ${GM_VERSION}"; exit 1
+          fi
+          if ! [[ "${GM_BUILD}" =~ ^[0-9]+$ ]]; then
+            echo "bad BUILD in build-info.env: ${GM_BUILD}"; exit 1
+          fi
+          echo "GM_VERSION=${GM_VERSION}" >> "${GITHUB_ENV}"
+          echo "GM_BUILD=${GM_BUILD}" >> "${GITHUB_ENV}"
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+          restore-keys: |
+            vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-
+
+      - name: Drop partial vcpkg cache after failed restore
+        if: always() && steps.vcpkg-cache.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: rm -rf source/.vcpkg-cache
+
+      - name: Preflight (runner, Xcode, iPhoneOS SDK)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          else
+            echo "Xcode 16.4 missing; refusing silent fallback (cache key claims xcode16.4)"
+            ls /Applications | grep -i '^Xcode' || true
+            exit 1
+          fi
+          xcode_version="$(xcodebuild -version)"
+          case "${xcode_version}" in
+            *"Xcode 16.4"*) ;;
+            *) echo "Selected Xcode is not 16.4"; printf '%s\n' "${xcode_version}"; exit 1 ;;
+          esac
+          {
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            xcodebuild -version
+            echo "iphoneos SDK: $(xcrun --sdk iphoneos --show-sdk-path)"
+            echo "iphoneos SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
+            ls /Applications | grep -i '^Xcode' || true
+            df -h . | tail -n 1
+          } | tee source/iphone-ci-logs/preflight.log
+          [ "$(uname -m)" = "x86_64" ] || { echo "Expected Intel runner"; exit 1; }
+          grep -q '"ios-vulkan"' source/CMakePresets.json
+          grep -q '"builtin-baseline"' source/vcpkg.json
+          test -f source/cmake/triplets/arm64-ios.cmake
+          test -f source/Patches/dxvk-ios.patch
+          for tool in autoconf automake libtool glslangValidator nasm perl pkg-config; do
+            printf 'host-tool %s: %s\n' "${tool}" "$(command -v "${tool}" || echo MISSING)"
+          done | tee -a source/iphone-ci-logs/preflight.log
+
+      - name: Install official Vulkan SDK (MoltenVK iOS slice)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          slice="ios-arm64"
+          version="${VULKAN_SDK_VERSION}"
+          root="${HOME}/VulkanSDK/${version}"
+          sdk="${root}/macOS"
+          lib="${sdk}/lib/MoltenVK.xcframework/${slice}/libMoltenVK.a"
+          if [ ! -f "${lib}" ]; then
+            work="$(mktemp -d "${RUNNER_TEMP}/vulkan-sdk.XXXXXX")"
+            archive="${work}/vulkansdk-macos-${version}.zip"
+            url="https://sdk.lunarg.com/sdk/download/${version}/mac/vulkansdk-macos-${version}.zip"
+            echo "Downloading official Vulkan SDK ${version}: ${url}"
+            curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 30 --max-time 420 --retry-max-time 300 \
+              --output "${archive}" "${url}"
+            unzip -oq "${archive}" -d "${work}"
+            installer="${work}/vulkansdk-macOS-${version}.app/Contents/MacOS/vulkansdk-macOS-${version}"
+            if [ ! -x "${installer}" ]; then
+              echo "Vulkan SDK installer not found after unzip: ${installer}"
+              find "${work}" -maxdepth 3 -print
+              exit 1
+            fi
+            rm -rf "${root}"
+            mkdir -p "$(dirname "${root}")"
+            "${installer}" --root "${root}" \
+              --accept-licenses --default-answer --confirm-command \
+              install com.lunarg.vulkan.core com.lunarg.vulkan.ios copy_only=1
+            rm -rf "${work}"
+          fi
+          if [ ! -f "${lib}" ] || [ ! -f "${sdk}/lib/libMoltenVK.dylib" ]; then
+            echo "MoltenVK iOS slice or macOS dylib missing under ${sdk}"
+            find "${root}" -path '*MoltenVK*' -maxdepth 6 -print 2>/dev/null || true
+            exit 1
+          fi
+          if [ ! -f "${sdk}/include/vulkan/vulkan.h" ]; then
+            echo "Vulkan header missing: ${sdk}/include/vulkan/vulkan.h"
+            find "${sdk}/include" -maxdepth 2 -print 2>/dev/null | head -n 50 || true
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "PKG_CONFIG_PATH=${sdk}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+          test -x "${sdk}/bin/glslangValidator" || { echo "glslangValidator missing in Vulkan SDK bin (DXVK shader compile requires it)"; ls "${sdk}/bin" || true; exit 1; }
+          glslang_version="$("${sdk}/bin/glslangValidator" --version)"
+          printf '%s\n' "${glslang_version%%$'\n'*}"
+          ls -lh "${lib}" "${sdk}/lib/libMoltenVK.dylib" "${sdk}/include/vulkan/vulkan.h"
+          ls "${sdk}/lib/pkgconfig" 2>/dev/null || echo "no pkgconfig dir in Vulkan SDK (DXVK uses its header submodules)"
+
+      - name: Set up Python x64 (ready-made, no Homebrew)
+        timeout-minutes: 5
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install tools fast (cmake 4.3.2 pinned pip wheels, no brew)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -c "import platform,sys; print(sys.version); print(platform.machine())"
+          python -m pip install --only-binary=:all: --timeout 60 --retries 3 \
+            "cmake==4.3.2" "ninja==1.13.2" "meson==1.13.0"
+          for tool in cmake ninja meson pkg-config python3; do
+            printf '%s: %s\n' "${tool}" "$(command -v "${tool}" || echo MISSING)"
+          done
+          cmake_version="$(cmake --version)"
+          printf '%s\n' "${cmake_version%%$'\n'*}"
+          ninja --version
+          meson --version
+          pkg-config --version
+          if command -v glslangValidator >/dev/null 2>&1; then
+            glslang_version="$(glslangValidator --version)"
+            printf '%s\n' "${glslang_version%%$'\n'*}"
+          else
+            echo "glslangValidator not on PATH (DXVK shader compile may need it)"
+          fi
+
+      - name: Fetch DXVK submodule with nested headers and pinned vcpkg
+        working-directory: source
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 references/fbraz3-dxvk \
+            2>&1 | tee iphone-ci-logs/submodule.log
+          test -e references/fbraz3-dxvk/.git
+          test -f Patches/dxvk-ios.patch
+          # DXVK needs its own nested submodules: without them Meson dies
+          # "Missing Vulkan-Headers" (then SPIRV-Headers, then the
+          # libdisplay-info fallback). Pinned commits, depth 1.
+          git -C references/fbraz3-dxvk submodule update --init --depth 1 \
+            2>&1 | tee -a iphone-ci-logs/submodule.log
+          git -C references/fbraz3-dxvk submodule status \
+            | tee -a iphone-ci-logs/submodule.log
+          for f in \
+            references/fbraz3-dxvk/include/vulkan/include/vulkan/vulkan.h \
+            references/fbraz3-dxvk/include/spirv/include/spirv/unified1/spirv.hpp \
+            references/fbraz3-dxvk/subprojects/libdisplay-info/meson.build; do
+            test -f "${f}" || { echo "DXVK nested file missing: ${f}"; exit 1; }
+            ls -lh "${f}"
+          done
+          test -d references/fbraz3-dxvk/include/native/directx
+          ls references/fbraz3-dxvk/include/native/directx
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            git clone https://github.com/microsoft/vcpkg.git vcpkg \
+              2>&1 | tee iphone-ci-logs/vcpkg-clone.log
+            git -C vcpkg checkout "${VCPKG_COMMIT}" \
+              2>&1 | tee -a iphone-ci-logs/vcpkg-clone.log
+            ./vcpkg/bootstrap-vcpkg.sh -disableMetrics \
+              2>&1 | tee iphone-ci-logs/vcpkg-bootstrap.log
+          fi
+          ./vcpkg/vcpkg version | tee iphone-ci-logs/vcpkg-version.log
+          git -C vcpkg rev-parse HEAD | tee -a iphone-ci-logs/vcpkg-version.log
+          [ "$(git -C vcpkg rev-parse HEAD)" = "${VCPKG_COMMIT}" ] || { echo "vcpkg HEAD is not the pinned commit"; exit 1; }
+          df -h . | tail -n 1
+
+      - name: Apply iphone-app overlay and patches (before Configure)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          if [ -d app/iphone-app/overlay ]; then
+            cp -R app/iphone-app/overlay/. source/
+            rm -f source/.gitkeep
+            echo "overlay copied over upstream tree" | tee -a source/iphone-ci-logs/overlay.log
+          fi
+          if [ -d app/iphone-app/patches ]; then
+            for patch_file in app/iphone-app/patches/*.patch; do
+              [ -e "${patch_file}" ] || continue
+              echo "applying ${patch_file}" | tee -a source/iphone-ci-logs/overlay.log
+              git -C source apply --check "${GITHUB_WORKSPACE}/${patch_file}"
+              git -C source apply "${GITHUB_WORKSPACE}/${patch_file}"
+            done
+          fi
+          for f in ios/config/dxvk.conf ios/config/Options.ini; do
+            test -f "source/${f}" || { echo "package input missing after overlay/patches: ${f}"; exit 1; }
+          done
+          git -C source status --porcelain | tee -a source/iphone-ci-logs/overlay.log
+
+      - name: Configure (ios-vulkan preset, vcpkg installs here)
+        id: configure
+        working-directory: source
+        timeout-minutes: 110
+        run: |
+          set -euo pipefail
+          cmake --preset ios-vulkan \
+            -DSAGE_USE_CCACHE=OFF \
+            -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJC_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJCXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            2>&1 | tee iphone-ci-logs/configure.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/configure.log
+          du -sh vcpkg build .vcpkg-cache 2>/dev/null | tee -a iphone-ci-logs/configure.log || true
+
+      - name: Prune vcpkg build trees (disk, installed tree stays)
+        if: steps.configure.outcome == 'success'
+        continue-on-error: true
+        working-directory: source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          rm -rf vcpkg/buildtrees vcpkg/packages
+          df -h . | tail -n 1
+
+      - name: Save vcpkg binary cache (after Configure and Prune, before Build)
+        if: always() && steps.configure.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+
+      - name: Build z_generals (unsigned)
+        working-directory: source
+        env:
+          PKG_CONFIG_LIBDIR: ${{ github.workspace }}/source/build/ios-vulkan/sdl3-pkgconfig
+        timeout-minutes: 140
+        run: |
+          set -euo pipefail
+          test -f build/ios-vulkan/sdl3-pkgconfig/sdl3.pc || { echo "sdl3.pc missing after Configure"; ls build/ios-vulkan/sdl3-pkgconfig || true; exit 1; }
+          if [ ! -e build/ios-vulkan/sdl3-pkgconfig/SDL3.pc ]; then
+            cp build/ios-vulkan/sdl3-pkgconfig/sdl3.pc build/ios-vulkan/sdl3-pkgconfig/SDL3.pc
+          fi
+          jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+          cmake --build build/ios-vulkan --target z_generals -j "${jobs}" \
+            2>&1 | tee iphone-ci-logs/build.log
+          bin="$(find build/ios-vulkan -path '*.app/GeneralsXZH' -type f -print -quit)"
+          [ -n "${bin}" ] || bin="$(find build/ios-vulkan \( -name GeneralsXZH -o -name z_generals \) -type f -print -quit)"
+          if [ -z "${bin}" ]; then
+            echo "GeneralsXZH binary not found"
+            find build/ios-vulkan -maxdepth 3 -type f | sed -n '1,50p' || true
+            exit 1
+          fi
+          cp "${bin}" iphone-ci-logs/GeneralsXZH
+          bin_file="$(file "${bin}")"
+          printf '%s\n' "${bin_file}" | tee iphone-ci-logs/binary.log
+          case "${bin_file}" in *arm64*) ;; *) echo "Binary is not arm64"; exit 1 ;; esac
+          for dylib in build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib; do
+            test -f "${dylib}" || { echo "DXVK dylib missing: ${dylib}"; exit 1; }
+            dylib_file="$(file "${dylib}")"
+            printf '%s\n' "${dylib_file}" | tee -a iphone-ci-logs/binary.log
+            case "${dylib_file}" in *arm64*) ;; *) echo "DXVK dylib is not arm64: ${dylib}"; exit 1 ;; esac
+            cp "${dylib}" iphone-ci-logs/
+          done
+          ls -lh "${bin}" build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib \
+            build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib \
+            | tee -a iphone-ci-logs/binary.log
+          otool -L "${bin}" | tee iphone-ci-logs/otool.log || true
+          ls -lh iphone-ci-logs/ | tee -a iphone-ci-logs/binary.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/binary.log
+
+      - name: Package unsigned IPA (Generals Mobile identity, no game files)
+        id: package
+        working-directory: source
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          APP_NAME="GeneralsMobile"
+          BUNDLE_ID="com.eliasgenerals.zerohour"
+          BUILD_DIR="build/ios-vulkan"
+          GAME_BIN="${BUILD_DIR}/GeneralsMD/GeneralsXZH.app/GeneralsXZH"
+          if [ ! -f "${GAME_BIN}" ]; then
+            GAME_BIN="$(find "${BUILD_DIR}" -path '*.app/GeneralsXZH' -type f -print -quit)"
+          fi
+          [ -n "${GAME_BIN}" ] && [ -f "${GAME_BIN}" ] || { echo "engine binary missing"; exit 1; }
+          # Pinned dynamic MoltenVK.framework (DXVK dlopens it from bundle)
+          MVK_VERSION="v1.4.1"
+          MVK_SHA256="54336b90212c390ed5935c96460aed3bf651ad7d3c0f0e956586ce18e9c0b701"
+          work="$(mktemp -d "${RUNNER_TEMP}/step2.XXXXXX")"
+          curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 20 --max-time 300 --retry-max-time 240 --output "${work}/MoltenVK-ios.tar" \
+            "https://github.com/KhronosGroup/MoltenVK/releases/download/${MVK_VERSION}/MoltenVK-ios.tar"
+          echo "${MVK_SHA256}  ${work}/MoltenVK-ios.tar" | shasum -a 256 -c -
+          tar -xf "${work}/MoltenVK-ios.tar" -C "${work}"
+          MVK_FRAMEWORK="${work}/MoltenVK/MoltenVK/dynamic/MoltenVK.xcframework/ios-arm64/MoltenVK.framework"
+          [ -d "${MVK_FRAMEWORK}" ] || { echo "MoltenVK.framework missing"; find "${work}" -maxdepth 6 -name 'MoltenVK.framework' -print; exit 1; }
+          # Pinned Liberation fonts renamed as the game expects.
+          # Step2 run1 red: releases/download URL 404s for this asset;
+          # upstream stage-fonts.sh uses files/7261482 (SHA unchanged,
+          # verified 2026-12-31 by real download).
+          LIB_VERSION="2.1.5"
+          LIB_SHA256="7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0"
+          curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 20 --max-time 180 --retry-max-time 120 --output "${work}/liberation.tar.gz" \
+            "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-${LIB_VERSION}.tar.gz"
+          echo "${LIB_SHA256}  ${work}/liberation.tar.gz" | shasum -a 256 -c -
+          tar -xzf "${work}/liberation.tar.gz" -C "${work}"
+          FONT_FILE="$(find "${work}" -name 'LiberationSans-Regular.ttf' -print -quit)"
+          [ -n "${FONT_FILE}" ] || { echo "Liberation fonts missing"; exit 1; }
+          FONT_SRC="$(dirname "${FONT_FILE}")"
+          # Assemble .app (upstream --dev layout, manual shell: no signing)
+          rm -rf iphone-ci-logs/Payload
+          APP="iphone-ci-logs/Payload/${APP_NAME}.app"
+          mkdir -p "${APP}/Frameworks" "iphone-ci-logs/iphone-documents-files/fonts"
+          cp "${GAME_BIN}" "${APP}/${APP_NAME}"
+          chmod +x "${APP}/${APP_NAME}"
+          DXVK_BUILD="${BUILD_DIR}/_deps/dxvk-build-macos"
+          for lib in \
+            "${DXVK_BUILD}/src/d3d8/libdxvk_d3d8.0.dylib" \
+            "${DXVK_BUILD}/src/d3d9/libdxvk_d3d9.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3-build/libSDL3.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3_image-build/libSDL3_image.0.dylib" \
+            "${BUILD_DIR}/_deps/openal_soft-build/libopenal.1.24.2.dylib"; do
+            [ -f "${lib}" ] || { echo "required dylib missing: ${lib}"; exit 1; }
+            cp "${lib}" "${APP}/Frameworks/"
+          done
+          if [ -f "${BUILD_DIR}/libgamespy.dylib" ]; then
+            cp "${BUILD_DIR}/libgamespy.dylib" "${APP}/Frameworks/"
+          fi
+          mv "${APP}/Frameworks/libopenal.1.24.2.dylib" "${APP}/Frameworks/libopenal.1.dylib"
+          cp -R "${MVK_FRAMEWORK}" "${APP}/Frameworks/"
+          cp "${FONT_SRC}/LiberationSans-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arial.ttf"
+          cp "${FONT_SRC}/LiberationSans-Bold.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arialbold.ttf"
+          cp "${FONT_SRC}/LiberationMono-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/couriernew.ttf"
+          cp "${FONT_SRC}/LiberationSerif-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/timesnewroman.ttf"
+          cp ios/config/dxvk.conf "iphone-ci-logs/iphone-documents-files/dxvk.conf"
+          cp ios/config/Options.ini "iphone-ci-logs/iphone-documents-files/Options.ini"
+          if [ -d ../app/iphone-app/documents ]; then
+            cp -R ../app/iphone-app/documents/. "iphone-ci-logs/iphone-documents-files/"
+            find "iphone-ci-logs/iphone-documents-files" -name '.gitkeep' -delete
+            echo "iphone-app/documents copied (overrides defaults above)" | tee -a iphone-ci-logs/overlay.log
+            find "iphone-ci-logs/iphone-documents-files" -type f -print | sort | tee -a iphone-ci-logs/overlay.log
+          fi
+          python3 - <<'PY'
+          import base64, hashlib, pathlib, re, struct, sys
+          raw = pathlib.Path("../app/iphone-app/app-icon.png.b64").read_bytes()
+          try:
+              text = raw.decode("ascii")
+          except UnicodeDecodeError:
+              sys.exit("app-icon.png.b64 is not ASCII text")
+          if not text.endswith("\n") or "\r" in text:
+              sys.exit("app-icon.png.b64 must be LF lines ending with a newline")
+          lines = text[:-1].split("\n")
+          if any(len(x) != 76 for x in lines[:-1]) or not (1 <= len(lines[-1]) <= 76):
+              sys.exit("app-icon.png.b64 lines must be 76 columns (last line shorter)")
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", "".join(lines)):
+              sys.exit("app-icon.png.b64 has non-base64 characters or bad padding")
+          try:
+              png = base64.b64decode("".join(lines), validate=True)
+          except Exception as e:
+              sys.exit(f"app-icon.png.b64 does not decode: {e}")
+          if len(png) != 139713 or hashlib.sha256(png).hexdigest() != "50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc":
+              sys.exit("decoded icon is not the exact pinned Telegram/phone icon")
+          if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR" or struct.unpack(">II", png[16:24]) != (1024, 1024):
+              sys.exit("decoded icon is not a 1024x1024 PNG")
+          pathlib.Path("iphone-ci-logs/app-icon.png").write_bytes(png)
+          print("app icon decoded: iphone-ci-logs/app-icon.png (exact 1024x1024, SHA-256 pinned)")
+          PY
+          ICON_SRC="iphone-ci-logs/app-icon.png"
+          sips -z 120 120 "${ICON_SRC}" --out "${APP}/AppIcon60x60@2x.png" >/dev/null
+          sips -z 180 180 "${ICON_SRC}" --out "${APP}/AppIcon60x60@3x.png" >/dev/null
+          sips -z 152 152 "${ICON_SRC}" --out "${APP}/AppIcon76x76@2x.png" >/dev/null
+          sips -z 167 167 "${ICON_SRC}" --out "${APP}/AppIcon83.5x83.5@2x.png" >/dev/null
+          printf 'APPL????' > "${APP}/PkgInfo"
+          python3 - "${APP}" "${APP_NAME}" "${BUNDLE_ID}" <<'PYEOF'
+          import os, plistlib, sys
+          app, name, bundle = sys.argv[1], sys.argv[2], sys.argv[3]
+          info = {
+              "CFBundleDevelopmentRegion": "en",
+              "CFBundleDisplayName": "Generals Mobile",
+              "CFBundleExecutable": name,
+              "CFBundleIdentifier": bundle,
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleName": "Generals Mobile",
+              "CFBundlePackageType": "APPL",
+              "CFBundleShortVersionString": os.environ["GM_VERSION"],
+              "CFBundleVersion": os.environ["GM_BUILD"],
+              "CFBundleIconFiles": ["AppIcon60x60@2x.png", "AppIcon60x60@3x.png",
+                                    "AppIcon76x76@2x.png", "AppIcon83.5x83.5@2x.png"],
+              "MinimumOSVersion": "16.0",
+              "LSRequiresIPhoneOS": True,
+              "CFBundleSupportedPlatforms": ["iPhoneOS"],
+              "UIRequiredDeviceCapabilities": ["arm64"],
+              "UIDeviceFamily": [1, 2],
+              "UIFileSharingEnabled": True,
+              "LSSupportsOpeningDocumentsInPlace": True,
+              "UIRequiresFullScreen": True,
+              "UIStatusBarHidden": True,
+              "UIViewControllerBasedStatusBarAppearance": False,
+              "CADisableMinimumFrameDurationOnPhone": True,
+              "UILaunchStoryboardName": "",
+              "UISupportedInterfaceOrientations": [
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight"],
+              "UIApplicationSupportsIndirectInputEvents": True,
+              "NSLocalNetworkUsageDescription": "Used for LAN multiplayer game discovery.",
+          }
+          with open(app + "/Info.plist", "wb") as f:
+              plistlib.dump(info, f, fmt=plistlib.FMT_XML)
+          PYEOF
+          plutil -lint "${APP}/Info.plist"
+          load_cmds="$(otool -l "${APP}/${APP_NAME}")"
+          case "${load_cmds}" in
+            *"path @executable_path/Frameworks "*) ;;
+            *) install_name_tool -add_rpath "@executable_path/Frameworks" "${APP}/${APP_NAME}" ;;
+          esac
+          for f in "${APP}/Frameworks/"*.dylib; do
+            install_name_tool -id "@rpath/$(basename "$f")" "$f"
+            install_name_tool -add_rpath "@loader_path" "$f" 2>/dev/null || true
+          done
+          rm -rf "${APP}/Frameworks/MoltenVK.framework/_CodeSignature"
+          for f in "${APP}/${APP_NAME}" "${APP}/Frameworks/"*.dylib "${APP}/Frameworks/MoltenVK.framework/MoltenVK"; do
+            deps="$(otool -L "$f")"
+            case "${deps}" in *"/Users/runner"*|*"/opt/"*) echo "build-machine path in $f"; printf '%s\n' "${deps}"; exit 1 ;; esac
+            minos_all="$(otool -l "$f" | awk '$1 == "minos" { print (NF != 2 ? "missing" : $2) }')"
+            [ -n "${minos_all}" ] || { echo "minos unknown is newer than MinimumOSVersion 16.0 (or unreadable): $f"; exit 1; }
+            for minos in ${minos_all}; do
+              echo "minos $f ${minos}" | tee -a iphone-ci-logs/ipa.log
+              if ! [[ "${minos}" =~ ^(0*16(\.0+(\.[0-9]+)?)?|0*([0-9]|1[0-5])(\.[0-9]+)*)$ ]]; then
+                echo "minos ${minos} is newer than MinimumOSVersion 16.0 (or unreadable): $f"; exit 1
+              fi
+            done
+          done
+          # Ad-hoc sign inside-out so structure verifies; free-signing
+          # (signing tool Elias chose) replaces this on Elias's side.
+          for f in "${APP}/Frameworks/"*.dylib; do
+            codesign --force --sign - --timestamp=none "$f"
+          done
+          codesign --force --sign - --timestamp=none "${APP}/Frameworks/MoltenVK.framework"
+          codesign --force --sign - --timestamp=none "${APP}"
+          codesign --verify --deep --strict "${APP}"
+          # Hard asserts: arm64, no game files, identity exact
+          bin_file="$(file "${APP}/${APP_NAME}")"
+          case "${bin_file}" in *arm64*) ;; *) echo "not arm64"; exit 1 ;; esac
+          big_count="$(find "${APP}" -iname '*.big' | wc -l | tr -d ' ')"
+          [ "${big_count}" = "0" ] || { echo "game .big files bundled: ${big_count}"; exit 1; }
+          [ ! -e "${APP}/GameData" ] || { echo "GameData must not ship (Documents trap)"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${APP}/Info.plist" | grep -Fqx "${BUNDLE_ID}"
+          otool -L "${APP}/${APP_NAME}" | tee iphone-ci-logs/ipa-otool.log
+          IPA_NAME="Generals Mobile V${GM_VERSION}.ipa"
+          (cd iphone-ci-logs && zip -qry "${IPA_NAME}" Payload)
+          ls -lh "iphone-ci-logs/${IPA_NAME}" | tee -a iphone-ci-logs/ipa.log
+          unzip -l "iphone-ci-logs/${IPA_NAME}" | tee -a iphone-ci-logs/ipa.log
+          rm -rf iphone-ci-logs/Payload "${work}"
+
+
+      - name: Diagnostics and step summary (evidence, never gates the build)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          set +e
+          set -uo pipefail
+          mkdir -p source/iphone-ci-logs
+          out="source/iphone-ci-logs/diagnostics.txt"
+          {
+            echo "job: device (unsigned IPA)"
+            echo "app repo commit: ${{ github.sha }}"
+            echo "version: ${GM_VERSION:-unknown} build: ${GM_BUILD:-unknown}"
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            df -h . | tail -n 1
+            echo "artifact contents:"
+            ls -lhR source/iphone-ci-logs
+            for ipa in source/iphone-ci-logs/*.ipa; do
+              [ -e "${ipa}" ] || continue
+              echo "IPA sha256:"
+              shasum -a 256 "${ipa}"
+              echo "IPA contents:"
+              unzip -l "${ipa}"
+            done
+          } > "${out}" 2>&1 || true
+          cat "${out}"
+          {
+            echo "## Device job (unsigned IPA)"
+            if [ "${{ steps.package.outcome }}" = "success" ] && ls source/iphone-ci-logs/*.ipa >/dev/null 2>&1; then
+              echo "IPA packaged: version ${GM_VERSION:-unknown}, build ${GM_BUILD:-unknown}. Download artifact iphone-all-at-once-unsigned-ipa-attempt${{ github.run_attempt }} within 7 days (it expires). This summary is written before the upload runs: if that artifact is missing, the uploads did not deliver it (failed, cancelled, or timed out - check the upload steps above) and the run will be red or cancelled."
+            else
+              echo "No IPA was packaged (Package outcome: ${{ steps.package.outcome }}). Package did not finish; any .ipa in the artifact may be incomplete - do not use it. Read the logs that were created (configure.log / build.log / overlay.log) in artifact iphone-all-at-once-unsigned-ipa-attempt${{ github.run_attempt }} (expires in 7 days). This summary is written before the upload runs: if that artifact is missing, the uploads did not deliver it (failed, cancelled, or timed out - check the upload steps above) and the run will be red or cancelled."
+            fi
+            echo "Unsigned: install with your free Apple ID using the signing tool Elias chose for this build (7-day expiry). No game files inside; copy iphone-documents-files plus your own game files into Files, then Generals Mobile."
+          } >> "${GITHUB_STEP_SUMMARY}" || true
+
+      - name: Upload logs and unsigned IPA (always, even on failure)
+        id: upload-artifact
+        if: always()
+        timeout-minutes: 15
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-all-at-once-unsigned-ipa-attempt${{ github.run_attempt }}
+          path: source/iphone-ci-logs/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 7
+
+      - name: Retry upload logs and unsigned IPA
+        if: always() && steps.upload-artifact.outcome == 'failure'
+        timeout-minutes: 15
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-all-at-once-unsigned-ipa-attempt${{ github.run_attempt }}
+          path: source/iphone-ci-logs/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 7
+
+  simulator:
+    name: Simulator evidence only (arm64, Apple Silicon, cannot fail device)
+    if: ${{ inputs.run_simulator }}
+    continue-on-error: true
+    runs-on: macos-15
+    timeout-minutes: 360
+    env:
+      VULKAN_SDK_VERSION: "1.4.313.1"
+      VCPKG_COMMIT: "42e4e33e1505c9f47b58c21e0f557c1571b751ee"
+      VCPKG_BASELINE: "533a5fda5c0646d1771345fb572e759283444d5f"
+      VCPKG_ROOT: ${{ github.workspace }}/source/vcpkg
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/source/.vcpkg-cache,readwrite"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Checkout pinned iOS engine source (no submodules yet)
+        timeout-minutes: 5
+        uses: actions/checkout@v6
+        with:
+          repository: ammaarreshi/Generals-Mac-iOS-iPad
+          ref: c5c8c4d3e757033d9ab464f6bd6e15e91e0e742f
+          path: source
+          submodules: false
+          persist-credentials: false
+
+      - name: Checkout this repo (iphone-app sources, no credentials kept)
+        timeout-minutes: 3
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: app
+          persist-credentials: false
+
+      - name: Validate iphone-app sources early 1/3 payload shape (fail fast, not after Build)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          GM_VERSION=""
+          GM_BUILD=""
+          {
+            echo "app repo commit: ${{ github.sha }}"
+            if [ ! -f app/iphone-app/build-info.env ]; then
+              echo "app/iphone-app/build-info.env missing: payload not pushed or misplaced; refusing silent old-IPA build"
+              exit 1
+            fi
+            if [ ! -d app/iphone-app ]; then
+              echo "app/iphone-app absent"
+              exit 1
+            else
+              python3 - <<'PY' || { echo "iphone-app filenames may not contain a newline or carriage return (line-based checks would misread them)"; exit 1; }
+          import os, sys
+          for root, dirs, files in os.walk("app/iphone-app"):
+              for name in dirs + files:
+                  if "\n" in name or "\r" in name:
+                      print("bad filename with newline/CR:", repr(os.path.join(root, name)))
+                      sys.exit(1)
+          PY
+              for entry in app/iphone-app/* app/iphone-app/.[!.]* app/iphone-app/..?*; do
+                [ -e "${entry}" ] || continue
+                case "${entry##*/}" in
+                  build-info.env|overlay|patches|documents|README.md|parity-config.json|app-icon.png.b64) ;;
+                  *) echo "unexpected iphone-app top-level entry: ${entry} (typo? allowed: build-info.env overlay patches documents README.md parity-config.json app-icon.png.b64)"; exit 1 ;;
+                esac
+              done
+              for d in overlay patches documents; do
+                [ -d "app/iphone-app/${d}" ] || { echo "iphone-app/${d} must be a folder (missing or wrong type)"; exit 1; }
+              done
+              for f in README.md parity-config.json app-icon.png.b64; do
+                [ -f "app/iphone-app/${f}" ] || { echo "iphone-app/${f} must be a file"; exit 1; }
+              done
+              python3 - <<'PY' || { echo "app-icon.png.b64 must be the exact 1024x1024 Telegram/phone icon (strict base64, 139713 bytes, pinned SHA-256)"; exit 1; }
+          import base64, hashlib, re, struct, sys
+          raw = open("app/iphone-app/app-icon.png.b64", "rb").read()
+          try:
+              text = raw.decode("ascii")
+          except UnicodeDecodeError:
+              sys.exit("app-icon.png.b64 is not ASCII text")
+          if not text.endswith("\n") or "\r" in text:
+              sys.exit("app-icon.png.b64 must be LF lines ending with a newline")
+          lines = text[:-1].split("\n")
+          if any(len(x) != 76 for x in lines[:-1]) or not (1 <= len(lines[-1]) <= 76):
+              sys.exit("app-icon.png.b64 lines must be 76 columns (last line shorter)")
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", "".join(lines)):
+              sys.exit("app-icon.png.b64 has non-base64 characters or bad padding")
+          try:
+              png = base64.b64decode("".join(lines), validate=True)
+          except Exception as e:
+              sys.exit(f"app-icon.png.b64 does not decode: {e}")
+          if len(png) != 139713:
+              sys.exit(f"decoded icon is {len(png)} bytes, expected 139713")
+          digest = hashlib.sha256(png).hexdigest()
+          if digest != "50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc":
+              sys.exit(f"decoded icon SHA-256 {digest} is not the exact Telegram/phone icon")
+          if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR":
+              sys.exit("decoded icon is not a PNG with IHDR first")
+          width, height = struct.unpack(">II", png[16:24])
+          if (width, height) != (1024, 1024):
+              sys.exit(f"decoded icon is {width}x{height}, expected 1024x1024")
+          print("app icon ok: app-icon.png.b64 decodes to exact 1024x1024 icon, 139713 bytes, SHA-256 pinned")
+          PY
+              python3 - <<'PY' || { echo "parity-config.json must match the strict known schema at every depth, with every flag false (gates unproven)"; exit 1; }
+          import json, sys
+          def bad_const(x):
+              raise ValueError(x)
+          def no_dupes(pairs):
+              obj = {}
+              for k, v in pairs:
+                  if k in obj:
+                      raise ValueError(f"duplicate JSON key {k!r}")
+                  obj[k] = v
+              return obj
+          F, T, N, I = False, "text", None, "posint"
+          SCHEMA = {
+              "catalog": {
+                  "catalog_url": N,
+                  "download": {
+                      "atomic_install_temp_then_rename": F,
+                      "background_url_session": F,
+                      "resume": F,
+                      "show_percent_speed_time_left": F,
+                      "verify_size_and_sha256_before_install": F},
+                  "enabled": F, "gate": T,
+                  "mixing": {
+                      "install_inside_mod_page": F,
+                      "mod_off_turns_pack_off": F,
+                      "pack_requires_both_bases_installed": F,
+                      "same_pack_both_players_own_bases": F},
+                  "rehosting": T},
+              "cheats": {"codes_in_public_repo": F, "enabled": F,
+                         "gate": T, "matrix": T},
+              "december_online": {"enabled": F, "gate": T,
+                                  "identity": T, "ui_data_enabled": F},
+              "distribution": {
+                  "app_store_promised": F,
+                  "background_match_continuation_promised": F,
+                  "route": T},
+              "lan": {"auto_discovery_enabled": F,
+                      "auto_discovery_gate": T,
+                      "bonjour_ios_to_ios_fallback": T,
+                      "direct_connect_enabled": F,
+                      "direct_connect_gate": T,
+                      "public_lan": F},
+              "memory": {"critical_footprint_mib": I,
+                         "device_class_ram_gb": I, "note": T,
+                         "storage_margin_mib": I,
+                         "warn_footprint_mib": I},
+              "note": T, "schema": 1}
+          def check(o, schema, path):
+              if isinstance(schema, dict):
+                  if not isinstance(o, dict) or set(o) != set(schema):
+                      print("parity keys mismatch at", path or "<top>")
+                      return False
+                  return all(check(o[k], schema[k], f"{path}.{k}")
+                             for k in schema)
+              if schema is F:
+                  ok = o is False
+              elif schema is N:
+                  ok = o is None
+              elif schema == T:
+                  ok = isinstance(o, str) and bool(o.strip())
+              elif schema == I:
+                  ok = type(o) is int and o > 0
+              else:
+                  ok = type(o) is int and o == schema
+              if not ok:
+                  print("parity value mismatch at", path, repr(o)[:60])
+              return ok
+          try:
+              cfg = json.load(open("app/iphone-app/parity-config.json"),
+                              parse_constant=bad_const,
+                              object_pairs_hook=no_dupes)
+          except Exception as e:
+              print("parity-config.json unreadable:", e)
+              sys.exit(1)
+          sys.exit(0 if check(cfg, SCHEMA, "") else 1)
+          PY
+              nested="$(find app/iphone-app/patches -mindepth 2 -print)"
+              [ -z "${nested}" ] || { echo "patches must be top-level *.patch files:"; printf '%s\n' "${nested}"; exit 1; }
+              hidden="$(find app/iphone-app/patches app/iphone-app/documents -name '.*' ! -name '.gitkeep' -print)"
+              [ -z "${hidden}" ] || { echo "hidden entries in patches/documents are never applied/shipped cleanly; rename:"; printf '%s\n' "${hidden}"; exit 1; }
+              badkeep="$(find app/iphone-app -name '.gitkeep' ! -type f -print)"
+              [ -z "${badkeep}" ] || { echo ".gitkeep must be a regular file:"; printf '%s\n' "${badkeep}"; exit 1; }
+              docdirs="$(find app/iphone-app/documents -mindepth 1 -type d ! -path 'app/iphone-app/documents/fonts' -print)"
+              [ -z "${docdirs}" ] || { echo "documents/ may contain files and fonts/ only; stray folders:"; printf '%s\n' "${docdirs}"; exit 1; }
+              for pf in app/iphone-app/patches/* app/iphone-app/patches/.[!.]* app/iphone-app/patches/..?*; do
+                [ -e "${pf}" ] || continue
+                case "${pf##*/}" in
+                  .gitkeep) ;;
+                  .*) echo "hidden patch would never apply: ${pf}"; exit 1 ;;
+                esac
+                case "${pf}" in
+                  *.patch) [ -f "${pf}" ] && [ -s "${pf}" ] || { echo "patch must be a non-empty file: ${pf}"; exit 1; }
+                    grep -q '^diff --git ' "${pf}" || { echo "patch has no diff header (garbage?): ${pf}"; exit 1; } ;;
+                  */.gitkeep) [ -f "${pf}" ] || { echo ".gitkeep must be a file: ${pf}"; exit 1; } ;;
+                  *) echo "unexpected file in patches/ (only *.patch applies): ${pf}"; exit 1 ;;
+                esac
+              done
+              for pf in 001-ios-first-run-and-scale-diagnostics.patch 002-ios-memory-diagnostics.patch; do
+                [ -s "app/iphone-app/patches/${pf}" ] || { echo "missing/empty patch: ${pf}"; exit 1; }
+              done
+              for df in README-FIRST-RUN.txt TEST-CHECKLIST.txt CREDITS.txt PARITY-READINESS.txt; do
+                [ -f "app/iphone-app/documents/${df}" ] || { echo "missing documents/${df}"; exit 1; }
+              done
+              python3 - <<'PY' || { echo "named patch/document names must match case-exactly (APFS is case-insensitive)"; exit 1; }
+          import os, sys
+          named = {
+              "app/iphone-app/patches": ["001-ios-first-run-and-scale-diagnostics.patch",
+                                         "002-ios-memory-diagnostics.patch"],
+              "app/iphone-app/documents": ["README-FIRST-RUN.txt", "TEST-CHECKLIST.txt",
+                                           "CREDITS.txt", "PARITY-READINESS.txt"],
+          }
+          optional = {"app/iphone-app/patches": [".gitkeep"],
+                      "app/iphone-app/documents": ["fonts", "dxvk.conf", "Options.ini", ".gitkeep"]}
+          for folder, names in named.items():
+              entries = os.listdir(folder)
+              if any(e.lower() == "002-ios-memory-and-touch-diagnostics.patch" for e in entries):
+                  print("stale patch name 002-ios-memory-and-touch-diagnostics.patch: delete it, the patch is now 002-ios-memory-diagnostics.patch")
+                  sys.exit(1)
+              for name in names:
+                  if name not in entries:
+                      print(f"missing exact-case {folder}/{name} (listing: {sorted(entries)})")
+                      sys.exit(1)
+              lowered = {n.lower(): n for n in names + optional[folder]}
+              for entry in entries:
+                  want = lowered.get(entry.lower())
+                  if want is not None and entry != want:
+                      print(f"wrong-case {folder}/{entry}, must be exactly {want}")
+                      sys.exit(1)
+          PY
+            fi
+          } | tee source/iphone-ci-logs/overlay.log
+
+      - name: Validate iphone-app sources early 2/3 patch structure (fail fast, not after Build)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          {
+              python3 - app/iphone-app/patches/*.patch <<'PY' || { echo "patch diff-structure check failed (see above)"; exit 1; }
+          import re, sys
+          BLOCKED = {"vcpkg.json", "vcpkg-configuration.json", "cmakepresets.json",
+                     ".gitmodules", ".git", ".github", ".gitattributes",
+                     ".gitignore", "vcpkg", "build", "iphone-ci-logs",
+                     ".vcpkg-cache"}
+          def check_path(p, where):
+              if p == "/dev/null":
+                  return p
+              if p.startswith('"') or p.startswith("/") or "\\" in p \
+                      or p != p.strip() or any(ord(c) < 32 or ord(c) == 127
+                                               for c in p):
+                  raise ValueError(f"{where}: quoted/absolute/backslash/control path {p!r}")
+              parts = p.split("/")
+              if any(s in ("", ".", "..") for s in parts):
+                  raise ValueError(f"{where}: bad path spelling {p!r}")
+              low = [s.lower() for s in parts]
+              if low[0] in BLOCKED or low[:2] == ["cmake", "triplets"] \
+                      or any(s in (".git", ".github", ".gitattributes",
+                                   ".gitignore") for s in low):
+                  raise ValueError(f"{where}: blocked/cache-key path {p!r}")
+              return p
+          def strip_prefix(p, prefix, where):
+              if p == "/dev/null":
+                  return p
+              if not p.startswith(prefix):
+                  raise ValueError(f"{where}: path must start {prefix}: {p!r}")
+              return check_path(p[len(prefix):], where)
+          def header_path(ln, prefix, where):
+              # ---/+++ path, optionally followed by a tab timestamp.
+              rest = ln[len(prefix):]
+              p, tab, stamp = rest.partition("\t")
+              if tab and (not stamp or "\t" in stamp):
+                  raise ValueError(f"{where}: malformed tab timestamp {ln[:60]!r}")
+              return p
+          def no_leading_zero(tok):
+              return len(tok) == 1 or not tok.startswith("0")
+          HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@( .+)?$")
+          MODE_EXT = ("new file mode ", "deleted file mode ", "old mode ",
+                      "new mode ")
+          MODES = {"100644", "100755"}
+          for fname in sys.argv[1:]:
+              try:
+                  raw = open(fname, "rb").read()
+                  if b"\r" in raw:
+                      raise ValueError("CR/CRLF in patch: payload patches must be LF (a CRLF patch reds at Apply against LF sources)")
+                  if b"\x00" in raw:
+                      raise ValueError("NUL byte in patch: payload patches are text (binary patches are not allowed)")
+                  if not raw.endswith(b"\n"):
+                      raise ValueError("patch does not end with a newline (git apply: corrupt patch)")
+                  lines = raw.decode("utf-8").splitlines()
+                  i, files, hunks = 0, 0, 0
+                  seen_blocks = set(); any_change = False
+                  if not lines:
+                      raise ValueError("empty patch")
+                  while i < len(lines):
+                      if not lines[i].startswith("diff --git "):
+                          raise ValueError(f"line {i+1}: expected diff --git header, got {lines[i][:60]!r}")
+                      toks = lines[i][len("diff --git "):].split(" ")
+                      if len(toks) != 2:
+                          raise ValueError(f"line {i+1}: malformed diff --git header (unquoted space-free a/ b/ paths only)")
+                      diff_old = strip_prefix(toks[0], "a/", fname)
+                      diff_new = strip_prefix(toks[1], "b/", fname)
+                      old_p, new_p = diff_old, diff_new
+                      diff_start = i
+                      i += 1; files += 1; delta = 0
+                      rf = rt = cf = ct = None; modes = {}
+                      index_seen = sim = dissim = None
+                      while i < len(lines) and not lines[i].startswith(("--- ", "+++ ", "@@ ", "diff --git ")):
+                          ln = lines[i]
+                          if ln.startswith(("GIT binary patch", "Binary files ")):
+                              raise ValueError(f"line {i+1}: binary patches are not allowed")
+                          if ln.startswith("rename from "):
+                              if rf is not None:
+                                  raise ValueError(f"line {i+1}: duplicate rename from")
+                              rf = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("rename to "):
+                              if rt is not None:
+                                  raise ValueError(f"line {i+1}: duplicate rename to")
+                              rt = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("copy from "):
+                              if cf is not None:
+                                  raise ValueError(f"line {i+1}: duplicate copy from")
+                              cf = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith("copy to "):
+                              if ct is not None:
+                                  raise ValueError(f"line {i+1}: duplicate copy to")
+                              ct = check_path(ln.split(" ", 2)[2], fname)
+                          elif ln.startswith(MODE_EXT):
+                              mm = re.fullmatch(r"(new file|deleted file|old|new) mode (100644|100755)", ln)
+                              if not mm:
+                                  raise ValueError(f"line {i+1}: malformed/disallowed mode line {ln[:60]!r} (exact 100644/100755 only; no symlink 120000 or gitlink 160000)")
+                              if mm.group(1) in modes:
+                                  raise ValueError(f"line {i+1}: duplicate {mm.group(1)} mode line")
+                              modes[mm.group(1)] = mm.group(2)
+                          elif ln.startswith("index "):
+                              if index_seen is not None:
+                                  raise ValueError(f"line {i+1}: duplicate index line")
+                              if not re.fullmatch(r"index [0-9a-fA-F]{4,64}\.\.[0-9a-fA-F]{4,64}( (100644|100755))?", ln):
+                                  raise ValueError(f"line {i+1}: malformed index line {ln[:60]!r} (exact index <hex>..<hex>[ 100644|100755])")
+                              index_seen = ln
+                          elif ln.startswith(("similarity index ", "dissimilarity index ")):
+                              sm = re.fullmatch(r"(similarity|dissimilarity) index (\d+)%", ln)
+                              if not sm or not no_leading_zero(sm.group(2)) \
+                                      or int(sm.group(2)) > 100:
+                                  raise ValueError(f"line {i+1}: malformed {ln.split(' ')[0]} line {ln[:60]!r} (exact index NN%, 0-100)")
+                              if sm.group(1) == "similarity":
+                                  if sim is not None:
+                                      raise ValueError(f"line {i+1}: duplicate similarity index line")
+                                  sim = int(sm.group(2))
+                              else:
+                                  if dissim is not None:
+                                      raise ValueError(f"line {i+1}: duplicate dissimilarity index line")
+                                  dissim = int(sm.group(2))
+                          else:
+                              raise ValueError(f"line {i+1}: unexpected header {ln[:60]!r}")
+                          i += 1
+                      if (rf is None) != (rt is None) or (cf is None) != (ct is None):
+                          raise ValueError("rename/copy from and to must appear as a pair")
+                      if rf is not None and cf is not None:
+                          raise ValueError("rename and copy headers mixed in one file diff")
+                      renamed = rf is not None or cf is not None
+                      if renamed:
+                          old_p = rf if rf is not None else cf
+                          new_p = rt if rt is not None else ct
+                          if (diff_old, diff_new) != (old_p, new_p):
+                              raise ValueError("diff --git paths do not match rename/copy from/to paths")
+                          if old_p == new_p and not (rf is not None and dissim is not None):
+                              raise ValueError("rename/copy to the same path (only a dissimilarity break-rewrite rename may keep the path)")
+                      elif old_p != new_p:
+                          raise ValueError("a/ and b/ paths differ without rename/copy")
+                      if (sim is not None or dissim is not None) and not renamed:
+                          raise ValueError("similarity/dissimilarity index without rename/copy")
+                      if sim is not None and dissim is not None:
+                          raise ValueError("similarity and dissimilarity index in one file diff")
+                      if "new file" in modes and "deleted file" in modes:
+                          raise ValueError("new file and deleted file mode in one file diff")
+                      if ("old" in modes or "new" in modes) and \
+                              ("new file" in modes or "deleted file" in modes):
+                          raise ValueError("old/new mode combined with new/deleted file mode")
+                      if renamed and ("new file" in modes or "deleted file" in modes):
+                          raise ValueError("rename/copy combined with new/deleted file mode")
+                      mode_change = set(modes) == {"old", "new"} \
+                          and modes["old"] != modes["new"]
+                      old_null = new_null = None
+                      if i < len(lines) and lines[i].startswith(("--- ", "+++ ")):
+                          if not lines[i].startswith("--- "):
+                              raise ValueError(f"line {i+1}: +++ without preceding ---")
+                          p = header_path(lines[i], "--- ", fname)
+                          old_null = p == "/dev/null"
+                          if not old_null and strip_prefix(p, "a/", fname) != old_p:
+                              raise ValueError(f"line {i+1}: --- path does not match diff/rename header")
+                          i += 1
+                          if i >= len(lines) or not lines[i].startswith("+++ "):
+                              raise ValueError("--- without following +++")
+                          p = header_path(lines[i], "+++ ", fname)
+                          new_null = p == "/dev/null"
+                          if not new_null and strip_prefix(p, "b/", fname) != new_p:
+                              raise ValueError(f"line {i+1}: +++ path does not match diff/rename header")
+                          i += 1
+                          if old_null and new_null:
+                              raise ValueError("--- and +++ are both /dev/null")
+                          if renamed and (old_null or new_null):
+                              raise ValueError("rename/copy with /dev/null ---/+++ path")
+                          if old_null and "new file" not in modes:
+                              raise ValueError("--- /dev/null without new file mode (create shape git apply rejects)")
+                          if "new file" in modes and not old_null:
+                              raise ValueError("new file mode but --- is not /dev/null")
+                          if "deleted file" in modes and not new_null:
+                              raise ValueError("deleted file mode but +++ is not /dev/null")
+                      creating = "new file" in modes
+                      deleting = "deleted file" in modes or new_null is True
+                      file_hunks = 0; prev_old_end = None
+                      while i < len(lines) and lines[i].startswith("@@ "):
+                          if old_null is None:
+                              raise ValueError(f"line {i+1}: hunk without ---/+++ header (git apply: patch fragment without header)")
+                          m = HUNK.match(lines[i])
+                          if not m or not all(no_leading_zero(g) for g in m.groups()[:4] if g):
+                              raise ValueError(f"line {i+1}: malformed hunk header {lines[i][:60]!r}")
+                          o_start = int(m.group(1)); o_cnt = int(m.group(2) or 1)
+                          n_start = int(m.group(3)); n_cnt = int(m.group(4) or 1)
+                          if o_cnt == 0 and n_cnt == 0:
+                              raise ValueError(f"line {i+1}: hunk with both counts zero")
+                          if (o_cnt > 0 and o_start == 0) or (n_cnt > 0 and n_start == 0):
+                              raise ValueError(f"line {i+1}: hunk start 0 with a non-zero count")
+                          if max(o_start, o_cnt, n_start, n_cnt) > 2147483647 \
+                                  or o_start + o_cnt > 2147483647 \
+                                  or n_start + n_cnt > 2147483647:
+                              raise ValueError(f"line {i+1}: hunk start/count out of range")
+                          if creating and (o_start != 0 or o_cnt != 0):
+                              raise ValueError(f"line {i+1}: new-file hunk must have old start/count 0")
+                          if deleting and n_cnt != 0:
+                              raise ValueError(f"line {i+1}: deleted-file hunk must have new count 0")
+                          want_n = o_start + delta + (1 if o_cnt == 0 else -1 if n_cnt == 0 else 0)
+                          if n_start != want_n:
+                              raise ValueError(f"line {i+1}: hunk new-start arithmetic wrong (want +{want_n})")
+                          if prev_old_end is not None and o_start < prev_old_end:
+                              raise ValueError(f"line {i+1}: hunks overlap or are out of order")
+                          prev_old_end = o_start + o_cnt if o_cnt else o_start
+                          i += 1; seen_o = seen_n = 0; changes = 0
+                          prev = None; mark_o = mark_n = False
+                          while seen_o < o_cnt or seen_n < n_cnt:
+                              if i >= len(lines):
+                                  raise ValueError("hunk body truncated")
+                              ln = lines[i]
+                              if ln.startswith("\\"):
+                                  if ln != "\\ No newline at end of file":
+                                      raise ValueError(f"line {i+1}: garbage backslash line in hunk {ln[:60]!r}")
+                                  if prev == "-" and not mark_o:
+                                      mark_o = True
+                                  elif prev == "+" and not mark_n:
+                                      mark_n = True
+                                  else:
+                                      raise ValueError(f"line {i+1}: no-newline marker not after a -/+ line, or repeated on one side")
+                                  prev = "\\"; i += 1; continue
+                              if ln == "":
+                                  raise ValueError(f"line {i+1}: empty line in hunk body (empty context is a single space; git apply: corrupt patch)")
+                              kind = ln[0]
+                              if kind not in (" ", "-", "+"):
+                                  raise ValueError(f"line {i+1}: garbage in hunk body {ln[:60]!r}")
+                              if mark_n:
+                                  raise ValueError(f"line {i+1}: hunk body after new-side no-newline marker")
+                              if mark_o and kind != "+":
+                                  raise ValueError(f"line {i+1}: context/old line after old-side no-newline marker")
+                              if kind == " ":
+                                  seen_o += 1; seen_n += 1
+                              elif kind == "-":
+                                  seen_o += 1; changes += 1
+                              else:
+                                  seen_n += 1; changes += 1
+                              if seen_o > o_cnt or seen_n > n_cnt:
+                                  raise ValueError(f"line {i+1}: hunk body longer than header counts")
+                              prev = kind; i += 1
+                          if i < len(lines) and lines[i].startswith("\\"):
+                              if lines[i] != "\\ No newline at end of file":
+                                  raise ValueError(f"line {i+1}: garbage backslash line after hunk {lines[i][:60]!r}")
+                              if prev == "-" and not mark_o:
+                                  mark_o = True
+                              elif prev == "+" and not mark_n:
+                                  mark_n = True
+                              else:
+                                  raise ValueError(f"line {i+1}: no-newline marker not after a -/+ line, or repeated on one side")
+                              i += 1
+                          if changes == 0:
+                              raise ValueError("hunk with only context lines (git apply: corrupt patch)")
+                          delta += n_cnt - o_cnt; hunks += 1; file_hunks += 1
+                      if file_hunks == 0 and not renamed and not mode_change \
+                              and not creating and "deleted file" not in modes:
+                          raise ValueError("file diff with no hunks (only rename/copy, a differing old+new mode pair, or new/deleted file may have none)")
+                      block = tuple(lines[diff_start:i])
+                      if block in seen_blocks:
+                          raise ValueError("duplicate identical file diff in one patch")
+                      seen_blocks.add(block)
+                      if file_hunks or renamed or mode_change or creating or "deleted file" in modes:
+                          any_change = True
+                  if files == 0 or not any_change:
+                      raise ValueError("no file diff / no hunks, rename, copy, mode change or new/deleted file")
+              except (ValueError, UnicodeDecodeError, OSError) as e:
+                  print(f"bad patch {fname}: {e}")
+                  sys.exit(1)
+              print(f"patch structure ok: {fname}")
+          PY
+          } | tee -a source/iphone-ci-logs/overlay.log
+
+      - name: Validate iphone-app sources early 3/3 files and build-info (fail fast, not after Build)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          GM_VERSION=""
+          GM_BUILD=""
+          {
+              if [ -d app/iphone-app/documents/fonts ]; then
+                notfile="$(find app/iphone-app/documents/fonts -mindepth 1 ! -type f -print)"
+                [ -z "${notfile}" ] || { echo "documents/fonts must contain files only:"; printf '%s\n' "${notfile}"; exit 1; }
+              fi
+              find app/iphone-app/overlay -mindepth 1 -print > /tmp/overlay-entries.txt
+              while IFS= read -r f; do
+                rel="${f#app/iphone-app/overlay/}"
+                if [ -L "source/${rel}" ]; then echo "overlay over source symlink (copy would write through it): ${rel}"; exit 1; fi
+                if [ -d "${f}" ] && [ -f "source/${rel}" ]; then echo "overlay folder over source file: ${rel}"; exit 1; fi
+                if [ -f "${f}" ] && [ -d "source/${rel}" ]; then echo "overlay file over source folder: ${rel}"; exit 1; fi
+              done < /tmp/overlay-entries.txt
+              if [ -e app/iphone-app/documents/fonts ] && [ ! -d app/iphone-app/documents/fonts ]; then
+                echo "documents/fonts must be a folder"; exit 1
+              fi
+              for df in dxvk.conf Options.ini; do
+                if [ -e "app/iphone-app/documents/${df}" ] && [ ! -f "app/iphone-app/documents/${df}" ]; then
+                  echo "documents/${df} must be a file"; exit 1
+                fi
+              done
+              echo "iphone-app files:"
+              find app/iphone-app -type f -print | sort
+              bad="$(find app/iphone-app \( -iname '*.big' -o -iname '*.apk' -o -iname '*.ipa' -o -iname '*.zip' -o -iname '*.tar' -o -iname '*.tar.gz' -o -iname '*.tgz' -o -iname '*.7z' -o -iname '*.rar' -o -iname '*.dylib' -o -iname '*.a' -o -iname '*.gz' -o -iname '*.xz' -o -iname '*.bz2' -o -iname '*.tbz2' -o -iname '*.zst' -o -iname '*.dmg' -o -iname '*.pkg' -o -iname '*.exe' -o -iname '*.dll' -o -iname '*.so' -o -iname '*.o' -o -iname '*.lib' -o -iname '*.framework' -o -iname '*.app' -o -iname '*.xcframework' \) -print)"
+              if [ -n "${bad}" ]; then
+                echo "forbidden game/app archive in iphone-app:"; printf '%s\n' "${bad}"; exit 1
+              fi
+              links="$(find app/iphone-app -type l -print)"
+              if [ -n "${links}" ]; then
+                echo "symlink in iphone-app (not allowed):"; printf '%s\n' "${links}"; exit 1
+              fi
+              big="$(find app/iphone-app -type f -size +20M -print)"
+              if [ -n "${big}" ]; then
+                echo "file over 20MB in iphone-app (sources only):"; printf '%s\n' "${big}"; exit 1
+              fi
+              if [ -d app/iphone-app/overlay ]; then
+                find app/iphone-app/overlay -mindepth 1 -print > /tmp/overlay-files.txt
+                while IFS= read -r f; do
+                  rel="${f#app/iphone-app/overlay/}"
+                  rel_lower="$(printf '%s' "${rel}" | tr '[:upper:]' '[:lower:]')"
+                  case "${rel_lower}" in
+                    .git|.git/*|.github|.github/*|.gitattributes|.gitignore|*/.git|*/.git/*|*/.github|*/.github/*|*/.gitattributes|*/.gitignore|vcpkg|vcpkg/*|build|build/*|iphone-ci-logs|iphone-ci-logs/*|.vcpkg-cache|.vcpkg-cache/*|.gitmodules|vcpkg.json|vcpkg-configuration.json|cmakepresets.json|cmake/triplets|cmake/triplets/*)
+                      echo "overlay may not touch: ${rel}"; exit 1 ;;
+                  esac
+                done < /tmp/overlay-files.txt
+              fi
+              if [ -d app/iphone-app/patches ]; then
+                for pf in app/iphone-app/patches/*.patch; do
+                  [ -e "${pf}" ] || continue
+                  set +e
+                  grep -iE '^(diff --git|---|\+\+\+) "?[ab]/+(\./|[^ "]+/\.\./)*(vcpkg\.json|vcpkg-configuration\.json|CMakePresets\.json|cmake/+triplets|\.gitmodules|\.github|\.gitattributes|\.gitignore|\.git|vcpkg|build|iphone-ci-logs|\.vcpkg-cache)(/|[[:space:]]|"|$)|^(rename|copy) (from|to) "?(//*|\./|[^ "]+/\.\./)*(vcpkg\.json|vcpkg-configuration\.json|CMakePresets\.json|cmake/+triplets|\.gitmodules|\.github|\.gitattributes|\.gitignore|\.git|vcpkg|build|iphone-ci-logs|\.vcpkg-cache)(/|"|$)|^(diff --git|---|\+\+\+|rename (from|to)|copy (from|to)) [^ "]+/(\.git|\.github|\.gitattributes|\.gitignore)(/|[[:space:]]|"|$)' "${pf}" >/dev/null
+                  grc=$?
+                  set -e
+                  if [ "${grc}" -gt 1 ]; then echo "cannot read patch file: ${pf}"; exit 1; fi
+                  if [ "${grc}" -eq 0 ]; then echo "patch may not touch cache-key/blocked files: ${pf}"; exit 1; fi
+                done
+              fi
+              seen_version=0
+              seen_build=0
+              while IFS='=' read -r key value || [ -n "${key}" ]; do
+                value="${value%$'\r'}"
+                key="${key%$'\r'}"
+                key="${key#$'\xef\xbb\xbf'}"
+                key="${key#"${key%%[![:space:]]*}"}"
+                key="${key%"${key##*[![:space:]]}"}"
+                value="${value#"${value%%[![:space:]]*}"}"
+                value="${value%"${value##*[![:space:]]}"}"
+                case "${key}" in
+                  ''|'#'*) continue ;;
+                  *[![:space:]]*) ;;
+                  *) continue ;;
+                esac
+                case "${key}" in
+                  VERSION) seen_version=$((seen_version+1)); GM_VERSION="${value}" ;;
+                  BUILD) seen_build=$((seen_build+1)); GM_BUILD="${value}" ;;
+                  ''|'#'*) ;;
+                  *) echo "unknown build-info key: ${key}"; exit 1 ;;
+                esac
+              done < app/iphone-app/build-info.env
+              if [ "${seen_version}" -ne 1 ] || [ "${seen_build}" -ne 1 ]; then
+                echo "build-info.env must contain VERSION and BUILD exactly once each (saw VERSION x${seen_version}, BUILD x${seen_build})"
+                exit 1
+              fi
+              python3 - "${GM_VERSION}" "${GM_BUILD}" <<'PY' || { echo "every version stamp must match build-info exactly (one updated stamp beside stale stamps is a mismatch)"; exit 1; }
+          import re, sys
+          want = f"V{sys.argv[1]} build {sys.argv[2]}"
+          files = [f"app/iphone-app/documents/{d}" for d in
+                   ("README-FIRST-RUN.txt", "TEST-CHECKLIST.txt",
+                    "CREDITS.txt", "PARITY-READINESS.txt")]
+          files += ["app/iphone-app/README.md",
+                    "app/iphone-app/patches/001-ios-first-run-and-scale-diagnostics.patch",
+                    "app/iphone-app/patches/002-ios-memory-diagnostics.patch"]
+          for f in files:
+              try:
+                  text = open(f, encoding="utf-8").read()
+              except Exception as e:
+                  print(f, e); sys.exit(1)
+              stamps = re.findall(r"V\d+\.\d+(?:\.\d+)? build \d+", text)
+              if not stamps or set(stamps) != {want}:
+                  print(f, "stamps", stamps, "want only", want); sys.exit(1)
+          PY
+              find app/iphone-app -type f -print | sort > /tmp/iphone-app-files.txt
+              while IFS= read -r f; do
+                shasum -a 256 "${f}"
+              done < /tmp/iphone-app-files.txt
+            echo "GM_VERSION=${GM_VERSION} GM_BUILD=${GM_BUILD}"
+            # Brace block piped to tee runs in a subshell: hand the
+            # parsed values back through files, not variables.
+            printf '%s' "${GM_VERSION}" > /tmp/gm-version.txt
+            printf '%s' "${GM_BUILD}" > /tmp/gm-build.txt
+          } | tee -a source/iphone-ci-logs/overlay.log
+          GM_VERSION="$(cat /tmp/gm-version.txt)"
+          GM_BUILD="$(cat /tmp/gm-build.txt)"
+          if ! [[ "${GM_VERSION}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "bad VERSION in build-info.env: ${GM_VERSION}"; exit 1
+          fi
+          if ! [[ "${GM_BUILD}" =~ ^[0-9]+$ ]]; then
+            echo "bad BUILD in build-info.env: ${GM_BUILD}"; exit 1
+          fi
+          echo "GM_VERSION=${GM_VERSION}" >> "${GITHUB_ENV}"
+          echo "GM_BUILD=${GM_BUILD}" >> "${GITHUB_ENV}"
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-simulator-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+          restore-keys: |
+            vcpkg-ios-simulator-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-
+
+      - name: Drop partial vcpkg cache after failed restore
+        if: always() && steps.vcpkg-cache.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: rm -rf source/.vcpkg-cache
+
+      - name: Preflight (runner, Xcode, iPhoneSimulator SDK)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          else
+            echo "Xcode 16.4 missing; refusing silent fallback (cache key claims xcode16.4)"
+            ls /Applications | grep -i '^Xcode' || true
+            exit 1
+          fi
+          xcode_version="$(xcodebuild -version)"
+          case "${xcode_version}" in
+            *"Xcode 16.4"*) ;;
+            *) echo "Selected Xcode is not 16.4"; printf '%s\n' "${xcode_version}"; exit 1 ;;
+          esac
+          {
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            xcodebuild -version
+            echo "iphonesimulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-path)"
+            echo "iphonesimulator SDK version: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+            xcrun simctl list runtimes
+            xcrun simctl list devices available
+            ls /Applications | grep -i '^Xcode' || true
+            df -h . | tail -n 1
+          } | tee source/iphone-ci-logs/preflight.log
+          [ "$(uname -m)" = "arm64" ] || { echo "Expected Apple Silicon runner (arm64 simulator slice)"; exit 1; }
+          grep -q '"ios-vulkan"' source/CMakePresets.json
+          grep -q '"builtin-baseline"' source/vcpkg.json
+          test -f source/cmake/triplets/arm64-ios.cmake
+          test -f source/Patches/dxvk-ios.patch
+          for tool in autoconf automake libtool glslangValidator nasm perl pkg-config; do
+            printf 'host-tool %s: %s\n' "${tool}" "$(command -v "${tool}" || echo MISSING)"
+          done | tee -a source/iphone-ci-logs/preflight.log
+
+      - name: Patch pinned source for iOS Simulator (triplet + DXVK sysroot)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          # Anchor asserts first: fail early (before Configure) if upstream changed.
+          grep -q 'xcrun --sdk iphoneos --show-sdk-path' source/cmake/dx8.cmake
+          grep -q -- '-miphoneos-version-min=16.0' source/cmake/meson-arm64-ios-cross.ini.in
+          test -f source/cmake/triplets/arm64-ios.cmake
+          test ! -e source/cmake/triplets/arm64-ios-simulator.cmake
+          # Overlay triplet: device triplet + simulator sysroot.
+          cat > source/cmake/triplets/arm64-ios-simulator.cmake <<'EOF'
+          set(VCPKG_TARGET_ARCHITECTURE arm64)
+          set(VCPKG_CRT_LINKAGE dynamic)
+          set(VCPKG_LIBRARY_LINKAGE static)
+          set(VCPKG_CMAKE_SYSTEM_NAME iOS)
+          set(VCPKG_OSX_DEPLOYMENT_TARGET "16.0")
+          set(VCPKG_OSX_ARCHITECTURES arm64)
+          set(VCPKG_OSX_SYSROOT iphonesimulator)
+          EOF
+          sed -i '' 's/xcrun --sdk iphoneos --show-sdk-path/xcrun --sdk iphonesimulator --show-sdk-path/g' source/cmake/dx8.cmake
+          sed -i '' 's/-miphoneos-version-min=16.0/-mios-simulator-version-min=16.0/g' source/cmake/meson-arm64-ios-cross.ini.in
+          grep -q 'xcrun --sdk iphonesimulator --show-sdk-path' source/cmake/dx8.cmake
+          if grep -q 'xcrun --sdk iphoneos --show-sdk-path' source/cmake/dx8.cmake; then
+            echo "device sysroot xcrun --show-sdk-path remains in dx8.cmake"; exit 1
+          fi
+          grep -q -- '-mios-simulator-version-min=16.0' source/cmake/meson-arm64-ios-cross.ini.in
+          if grep -q -- '-miphoneos-version-min' source/cmake/meson-arm64-ios-cross.ini.in; then
+            echo "device version-min flag remains in DXVK cross file"; exit 1
+          fi
+          cat source/cmake/triplets/arm64-ios-simulator.cmake
+
+
+      - name: Install official Vulkan SDK (MoltenVK iOS slice)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          slice="ios-arm64_x86_64-simulator"
+          version="${VULKAN_SDK_VERSION}"
+          root="${HOME}/VulkanSDK/${version}"
+          sdk="${root}/macOS"
+          lib="${sdk}/lib/MoltenVK.xcframework/${slice}/libMoltenVK.a"
+          if [ ! -f "${lib}" ]; then
+            work="$(mktemp -d "${RUNNER_TEMP}/vulkan-sdk.XXXXXX")"
+            archive="${work}/vulkansdk-macos-${version}.zip"
+            url="https://sdk.lunarg.com/sdk/download/${version}/mac/vulkansdk-macos-${version}.zip"
+            echo "Downloading official Vulkan SDK ${version}: ${url}"
+            curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 30 --max-time 420 --retry-max-time 300 \
+              --output "${archive}" "${url}"
+            unzip -oq "${archive}" -d "${work}"
+            installer="${work}/vulkansdk-macOS-${version}.app/Contents/MacOS/vulkansdk-macOS-${version}"
+            if [ ! -x "${installer}" ]; then
+              echo "Vulkan SDK installer not found after unzip: ${installer}"
+              find "${work}" -maxdepth 3 -print
+              exit 1
+            fi
+            rm -rf "${root}"
+            mkdir -p "$(dirname "${root}")"
+            "${installer}" --root "${root}" \
+              --accept-licenses --default-answer --confirm-command \
+              install com.lunarg.vulkan.core com.lunarg.vulkan.ios copy_only=1
+            rm -rf "${work}"
+          fi
+          if [ ! -f "${lib}" ] || [ ! -f "${sdk}/lib/libMoltenVK.dylib" ]; then
+            echo "MoltenVK iOS slice or macOS dylib missing under ${sdk}"
+            find "${root}" -path '*MoltenVK*' -maxdepth 6 -print 2>/dev/null || true
+            exit 1
+          fi
+          if [ ! -f "${sdk}/include/vulkan/vulkan.h" ]; then
+            echo "Vulkan header missing: ${sdk}/include/vulkan/vulkan.h"
+            find "${sdk}/include" -maxdepth 2 -print 2>/dev/null | head -n 50 || true
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "PKG_CONFIG_PATH=${sdk}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+          test -x "${sdk}/bin/glslangValidator" || { echo "glslangValidator missing in Vulkan SDK bin (DXVK shader compile requires it)"; ls "${sdk}/bin" || true; exit 1; }
+          glslang_version="$("${sdk}/bin/glslangValidator" --version)"
+          printf '%s\n' "${glslang_version%%$'\n'*}"
+          ls -lh "${lib}" "${sdk}/lib/libMoltenVK.dylib" "${sdk}/include/vulkan/vulkan.h"
+          ls "${sdk}/lib/pkgconfig" 2>/dev/null || echo "no pkgconfig dir in Vulkan SDK (DXVK uses its header submodules)"
+
+      - name: Set up Python arm64 (ready-made, no Homebrew)
+        timeout-minutes: 5
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: arm64
+
+      - name: Install tools fast (cmake 4.3.2 pinned pip wheels, no brew)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -c "import platform,sys; print(sys.version); print(platform.machine())"
+          python -m pip install --only-binary=:all: --timeout 60 --retries 3 \
+            "cmake==4.3.2" "ninja==1.13.2" "meson==1.13.0"
+          for tool in cmake ninja meson pkg-config python3; do
+            printf '%s: %s\n' "${tool}" "$(command -v "${tool}" || echo MISSING)"
+          done
+          cmake_version="$(cmake --version)"
+          printf '%s\n' "${cmake_version%%$'\n'*}"
+          ninja --version
+          meson --version
+          pkg-config --version
+          if command -v glslangValidator >/dev/null 2>&1; then
+            glslang_version="$(glslangValidator --version)"
+            printf '%s\n' "${glslang_version%%$'\n'*}"
+          else
+            echo "glslangValidator not on PATH (DXVK shader compile may need it)"
+          fi
+
+      - name: Fetch DXVK submodule with nested headers and pinned vcpkg
+        working-directory: source
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 references/fbraz3-dxvk \
+            2>&1 | tee iphone-ci-logs/submodule.log
+          test -e references/fbraz3-dxvk/.git
+          test -f Patches/dxvk-ios.patch
+          # DXVK needs its own nested submodules: without them Meson dies
+          # "Missing Vulkan-Headers" (then SPIRV-Headers, then the
+          # libdisplay-info fallback). Pinned commits, depth 1.
+          git -C references/fbraz3-dxvk submodule update --init --depth 1 \
+            2>&1 | tee -a iphone-ci-logs/submodule.log
+          git -C references/fbraz3-dxvk submodule status \
+            | tee -a iphone-ci-logs/submodule.log
+          for f in \
+            references/fbraz3-dxvk/include/vulkan/include/vulkan/vulkan.h \
+            references/fbraz3-dxvk/include/spirv/include/spirv/unified1/spirv.hpp \
+            references/fbraz3-dxvk/subprojects/libdisplay-info/meson.build; do
+            test -f "${f}" || { echo "DXVK nested file missing: ${f}"; exit 1; }
+            ls -lh "${f}"
+          done
+          test -d references/fbraz3-dxvk/include/native/directx
+          ls references/fbraz3-dxvk/include/native/directx
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            git clone https://github.com/microsoft/vcpkg.git vcpkg \
+              2>&1 | tee iphone-ci-logs/vcpkg-clone.log
+            git -C vcpkg checkout "${VCPKG_COMMIT}" \
+              2>&1 | tee -a iphone-ci-logs/vcpkg-clone.log
+            ./vcpkg/bootstrap-vcpkg.sh -disableMetrics \
+              2>&1 | tee iphone-ci-logs/vcpkg-bootstrap.log
+          fi
+          ./vcpkg/vcpkg version | tee iphone-ci-logs/vcpkg-version.log
+          git -C vcpkg rev-parse HEAD | tee -a iphone-ci-logs/vcpkg-version.log
+          [ "$(git -C vcpkg rev-parse HEAD)" = "${VCPKG_COMMIT}" ] || { echo "vcpkg HEAD is not the pinned commit"; exit 1; }
+          df -h . | tail -n 1
+
+      - name: Apply iphone-app overlay and patches (before Configure)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          if [ -d app/iphone-app/overlay ]; then
+            cp -R app/iphone-app/overlay/. source/
+            rm -f source/.gitkeep
+            echo "overlay copied over upstream tree" | tee -a source/iphone-ci-logs/overlay.log
+          fi
+          if [ -d app/iphone-app/patches ]; then
+            for patch_file in app/iphone-app/patches/*.patch; do
+              [ -e "${patch_file}" ] || continue
+              echo "applying ${patch_file}" | tee -a source/iphone-ci-logs/overlay.log
+              git -C source apply --check "${GITHUB_WORKSPACE}/${patch_file}"
+              git -C source apply "${GITHUB_WORKSPACE}/${patch_file}"
+            done
+          fi
+          for f in ios/config/dxvk.conf ios/config/Options.ini; do
+            test -f "source/${f}" || { echo "package input missing after overlay/patches: ${f}"; exit 1; }
+          done
+          git -C source status --porcelain | tee -a source/iphone-ci-logs/overlay.log
+
+      - name: Re-assert simulator patches survived overlay
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          grep -q 'xcrun --sdk iphonesimulator --show-sdk-path' source/cmake/dx8.cmake
+          if grep -q 'xcrun --sdk iphoneos --show-sdk-path' source/cmake/dx8.cmake; then
+            echo "device sysroot xcrun --show-sdk-path remains in dx8.cmake after overlay"; exit 1
+          fi
+          grep -q -- '-mios-simulator-version-min=16.0' source/cmake/meson-arm64-ios-cross.ini.in
+          test -f source/cmake/triplets/arm64-ios-simulator.cmake
+          grep -q 'VCPKG_OSX_SYSROOT iphonesimulator' source/cmake/triplets/arm64-ios-simulator.cmake
+          echo "simulator triplet + DXVK sysroot anchors intact after overlay"
+
+      - name: Configure (ios-vulkan preset, simulator overrides, vcpkg installs here)
+        id: configure
+        working-directory: source
+        timeout-minutes: 95
+        run: |
+          set -euo pipefail
+          cmake --preset ios-vulkan \
+            -DCMAKE_OSX_SYSROOT=iphonesimulator \
+            -DVCPKG_TARGET_TRIPLET=arm64-ios-simulator \
+            "-DVulkan_LIBRARY=${VULKAN_SDK}/lib/MoltenVK.xcframework/ios-arm64_x86_64-simulator/libMoltenVK.a" \
+            "-DVulkan_MoltenVK_LIBRARY=${VULKAN_SDK}/lib/MoltenVK.xcframework/ios-arm64_x86_64-simulator/libMoltenVK.a" \
+            -DSAGE_USE_CCACHE=OFF \
+            -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJC_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJCXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            2>&1 | tee iphone-ci-logs/configure.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/configure.log
+          du -sh vcpkg build .vcpkg-cache 2>/dev/null | tee -a iphone-ci-logs/configure.log || true
+
+      - name: Prune vcpkg build trees (disk, installed tree stays)
+        if: steps.configure.outcome == 'success'
+        continue-on-error: true
+        working-directory: source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          rm -rf vcpkg/buildtrees vcpkg/packages
+          df -h . | tail -n 1
+
+      - name: Save vcpkg binary cache (after Configure and Prune, before Build)
+        if: always() && steps.configure.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-simulator-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+
+      - name: Build z_generals (unsigned)
+        working-directory: source
+        env:
+          PKG_CONFIG_LIBDIR: ${{ github.workspace }}/source/build/ios-vulkan/sdl3-pkgconfig
+        timeout-minutes: 115
+        run: |
+          set -euo pipefail
+          test -f build/ios-vulkan/sdl3-pkgconfig/sdl3.pc || { echo "sdl3.pc missing after Configure"; ls build/ios-vulkan/sdl3-pkgconfig || true; exit 1; }
+          if [ ! -e build/ios-vulkan/sdl3-pkgconfig/SDL3.pc ]; then
+            cp build/ios-vulkan/sdl3-pkgconfig/sdl3.pc build/ios-vulkan/sdl3-pkgconfig/SDL3.pc
+          fi
+          jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+          cmake --build build/ios-vulkan --target z_generals -j "${jobs}" \
+            2>&1 | tee iphone-ci-logs/build.log
+          bin="$(find build/ios-vulkan -path '*.app/GeneralsXZH' -type f -print -quit)"
+          [ -n "${bin}" ] || bin="$(find build/ios-vulkan \( -name GeneralsXZH -o -name z_generals \) -type f -print -quit)"
+          if [ -z "${bin}" ]; then
+            echo "GeneralsXZH binary not found"
+            find build/ios-vulkan -maxdepth 3 -type f | sed -n '1,50p' || true
+            exit 1
+          fi
+          cp "${bin}" iphone-ci-logs/GeneralsXZH
+          bin_file="$(file "${bin}")"
+          printf '%s\n' "${bin_file}" | tee iphone-ci-logs/binary.log
+          case "${bin_file}" in *arm64*) ;; *) echo "Binary is not arm64"; exit 1 ;; esac
+          for dylib in build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib; do
+            test -f "${dylib}" || { echo "DXVK dylib missing: ${dylib}"; exit 1; }
+            dylib_file="$(file "${dylib}")"
+            printf '%s\n' "${dylib_file}" | tee -a iphone-ci-logs/binary.log
+            case "${dylib_file}" in *arm64*) ;; *) echo "DXVK dylib is not arm64: ${dylib}"; exit 1 ;; esac
+            cp "${dylib}" iphone-ci-logs/
+          done
+          ls -lh "${bin}" build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib \
+            build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib \
+            | tee -a iphone-ci-logs/binary.log
+          otool -L "${bin}" | tee iphone-ci-logs/otool.log || true
+          ls -lh iphone-ci-logs/ | tee -a iphone-ci-logs/binary.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/binary.log
+
+      - name: Package simulator app (Generals Mobile identity, no game files)
+        id: package
+        working-directory: source
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          APP_NAME="GeneralsMobile"
+          BUNDLE_ID="com.eliasgenerals.zerohour"
+          BUILD_DIR="build/ios-vulkan"
+          GAME_BIN="${BUILD_DIR}/GeneralsMD/GeneralsXZH.app/GeneralsXZH"
+          if [ ! -f "${GAME_BIN}" ]; then
+            GAME_BIN="$(find "${BUILD_DIR}" -path '*.app/GeneralsXZH' -type f -print -quit)"
+          fi
+          [ -n "${GAME_BIN}" ] && [ -f "${GAME_BIN}" ] || { echo "engine binary missing"; exit 1; }
+          # Pinned dynamic MoltenVK.framework (DXVK dlopens it from bundle)
+          MVK_VERSION="v1.4.1"
+          MVK_SHA256="54336b90212c390ed5935c96460aed3bf651ad7d3c0f0e956586ce18e9c0b701"
+          work="$(mktemp -d "${RUNNER_TEMP}/step2.XXXXXX")"
+          curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 20 --max-time 300 --retry-max-time 240 --output "${work}/MoltenVK-ios.tar" \
+            "https://github.com/KhronosGroup/MoltenVK/releases/download/${MVK_VERSION}/MoltenVK-ios.tar"
+          echo "${MVK_SHA256}  ${work}/MoltenVK-ios.tar" | shasum -a 256 -c -
+          tar -xf "${work}/MoltenVK-ios.tar" -C "${work}"
+          MVK_FRAMEWORK="${work}/MoltenVK/MoltenVK/dynamic/MoltenVK.xcframework/ios-arm64_x86_64-simulator/MoltenVK.framework"
+          [ -d "${MVK_FRAMEWORK}" ] || { echo "MoltenVK.framework missing"; find "${work}" -maxdepth 6 -name 'MoltenVK.framework' -print; exit 1; }
+          # Pinned Liberation fonts renamed as the game expects.
+          # Step2 run1 red: releases/download URL 404s for this asset;
+          # upstream stage-fonts.sh uses files/7261482 (SHA unchanged,
+          # verified 2026-12-31 by real download).
+          LIB_VERSION="2.1.5"
+          LIB_SHA256="7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0"
+          curl --fail --location --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 20 --max-time 180 --retry-max-time 120 --output "${work}/liberation.tar.gz" \
+            "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-${LIB_VERSION}.tar.gz"
+          echo "${LIB_SHA256}  ${work}/liberation.tar.gz" | shasum -a 256 -c -
+          tar -xzf "${work}/liberation.tar.gz" -C "${work}"
+          FONT_FILE="$(find "${work}" -name 'LiberationSans-Regular.ttf' -print -quit)"
+          [ -n "${FONT_FILE}" ] || { echo "Liberation fonts missing"; exit 1; }
+          FONT_SRC="$(dirname "${FONT_FILE}")"
+          # Assemble .app (upstream --dev layout, manual shell: no signing)
+          rm -rf iphone-ci-logs/Payload
+          APP="iphone-ci-logs/Payload/${APP_NAME}.app"
+          mkdir -p "${APP}/Frameworks" "iphone-ci-logs/iphone-documents-files/fonts"
+          cp "${GAME_BIN}" "${APP}/${APP_NAME}"
+          chmod +x "${APP}/${APP_NAME}"
+          DXVK_BUILD="${BUILD_DIR}/_deps/dxvk-build-macos"
+          for lib in \
+            "${DXVK_BUILD}/src/d3d8/libdxvk_d3d8.0.dylib" \
+            "${DXVK_BUILD}/src/d3d9/libdxvk_d3d9.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3-build/libSDL3.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3_image-build/libSDL3_image.0.dylib" \
+            "${BUILD_DIR}/_deps/openal_soft-build/libopenal.1.24.2.dylib"; do
+            [ -f "${lib}" ] || { echo "required dylib missing: ${lib}"; exit 1; }
+            cp "${lib}" "${APP}/Frameworks/"
+          done
+          if [ -f "${BUILD_DIR}/libgamespy.dylib" ]; then
+            cp "${BUILD_DIR}/libgamespy.dylib" "${APP}/Frameworks/"
+          fi
+          mv "${APP}/Frameworks/libopenal.1.24.2.dylib" "${APP}/Frameworks/libopenal.1.dylib"
+          cp -R "${MVK_FRAMEWORK}" "${APP}/Frameworks/"
+          cp "${FONT_SRC}/LiberationSans-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arial.ttf"
+          cp "${FONT_SRC}/LiberationSans-Bold.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arialbold.ttf"
+          cp "${FONT_SRC}/LiberationMono-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/couriernew.ttf"
+          cp "${FONT_SRC}/LiberationSerif-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/timesnewroman.ttf"
+          cp ios/config/dxvk.conf "iphone-ci-logs/iphone-documents-files/dxvk.conf"
+          cp ios/config/Options.ini "iphone-ci-logs/iphone-documents-files/Options.ini"
+          if [ -d ../app/iphone-app/documents ]; then
+            cp -R ../app/iphone-app/documents/. "iphone-ci-logs/iphone-documents-files/"
+            find "iphone-ci-logs/iphone-documents-files" -name '.gitkeep' -delete
+            echo "iphone-app/documents copied (overrides defaults above)" | tee -a iphone-ci-logs/overlay.log
+            find "iphone-ci-logs/iphone-documents-files" -type f -print | sort | tee -a iphone-ci-logs/overlay.log
+          fi
+          python3 - <<'PY'
+          import base64, hashlib, pathlib, re, struct, sys
+          raw = pathlib.Path("../app/iphone-app/app-icon.png.b64").read_bytes()
+          try:
+              text = raw.decode("ascii")
+          except UnicodeDecodeError:
+              sys.exit("app-icon.png.b64 is not ASCII text")
+          if not text.endswith("\n") or "\r" in text:
+              sys.exit("app-icon.png.b64 must be LF lines ending with a newline")
+          lines = text[:-1].split("\n")
+          if any(len(x) != 76 for x in lines[:-1]) or not (1 <= len(lines[-1]) <= 76):
+              sys.exit("app-icon.png.b64 lines must be 76 columns (last line shorter)")
+          if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", "".join(lines)):
+              sys.exit("app-icon.png.b64 has non-base64 characters or bad padding")
+          try:
+              png = base64.b64decode("".join(lines), validate=True)
+          except Exception as e:
+              sys.exit(f"app-icon.png.b64 does not decode: {e}")
+          if len(png) != 139713 or hashlib.sha256(png).hexdigest() != "50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc":
+              sys.exit("decoded icon is not the exact pinned Telegram/phone icon")
+          if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR" or struct.unpack(">II", png[16:24]) != (1024, 1024):
+              sys.exit("decoded icon is not a 1024x1024 PNG")
+          pathlib.Path("iphone-ci-logs/app-icon.png").write_bytes(png)
+          print("app icon decoded: iphone-ci-logs/app-icon.png (exact 1024x1024, SHA-256 pinned)")
+          PY
+          ICON_SRC="iphone-ci-logs/app-icon.png"
+          sips -z 120 120 "${ICON_SRC}" --out "${APP}/AppIcon60x60@2x.png" >/dev/null
+          sips -z 180 180 "${ICON_SRC}" --out "${APP}/AppIcon60x60@3x.png" >/dev/null
+          sips -z 152 152 "${ICON_SRC}" --out "${APP}/AppIcon76x76@2x.png" >/dev/null
+          sips -z 167 167 "${ICON_SRC}" --out "${APP}/AppIcon83.5x83.5@2x.png" >/dev/null
+          printf 'APPL????' > "${APP}/PkgInfo"
+          python3 - "${APP}" "${APP_NAME}" "${BUNDLE_ID}" <<'PYEOF'
+          import os, plistlib, sys
+          app, name, bundle = sys.argv[1], sys.argv[2], sys.argv[3]
+          info = {
+              "CFBundleDevelopmentRegion": "en",
+              "CFBundleDisplayName": "Generals Mobile",
+              "CFBundleExecutable": name,
+              "CFBundleIdentifier": bundle,
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleName": "Generals Mobile",
+              "CFBundlePackageType": "APPL",
+              "CFBundleShortVersionString": os.environ["GM_VERSION"],
+              "CFBundleVersion": os.environ["GM_BUILD"],
+              "CFBundleIconFiles": ["AppIcon60x60@2x.png", "AppIcon60x60@3x.png",
+                                    "AppIcon76x76@2x.png", "AppIcon83.5x83.5@2x.png"],
+              "MinimumOSVersion": "16.0",
+              "LSRequiresIPhoneOS": True,
+              "CFBundleSupportedPlatforms": ["iPhoneSimulator"],
+              "UIDeviceFamily": [1, 2],
+              "UIFileSharingEnabled": True,
+              "LSSupportsOpeningDocumentsInPlace": True,
+              "UIRequiresFullScreen": True,
+              "UIStatusBarHidden": True,
+              "UIViewControllerBasedStatusBarAppearance": False,
+              "CADisableMinimumFrameDurationOnPhone": True,
+              "UILaunchStoryboardName": "",
+              "UISupportedInterfaceOrientations": [
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight"],
+              "UIApplicationSupportsIndirectInputEvents": True,
+              "NSLocalNetworkUsageDescription": "Used for LAN multiplayer game discovery.",
+          }
+          with open(app + "/Info.plist", "wb") as f:
+              plistlib.dump(info, f, fmt=plistlib.FMT_XML)
+          PYEOF
+          plutil -lint "${APP}/Info.plist"
+          load_cmds="$(otool -l "${APP}/${APP_NAME}")"
+          case "${load_cmds}" in
+            *"path @executable_path/Frameworks "*) ;;
+            *) install_name_tool -add_rpath "@executable_path/Frameworks" "${APP}/${APP_NAME}" ;;
+          esac
+          for f in "${APP}/Frameworks/"*.dylib; do
+            install_name_tool -id "@rpath/$(basename "$f")" "$f"
+            install_name_tool -add_rpath "@loader_path" "$f" 2>/dev/null || true
+          done
+          rm -rf "${APP}/Frameworks/MoltenVK.framework/_CodeSignature"
+          for f in "${APP}/${APP_NAME}" "${APP}/Frameworks/"*.dylib "${APP}/Frameworks/MoltenVK.framework/MoltenVK"; do
+            deps="$(otool -L "$f")"
+            case "${deps}" in *"/Users/runner"*|*"/opt/"*) echo "build-machine path in $f"; printf '%s\n' "${deps}"; exit 1 ;; esac
+            minos_all="$(otool -l "$f" | awk '$1 == "minos" { print (NF != 2 ? "missing" : $2) }')"
+            [ -n "${minos_all}" ] || { echo "minos unknown is newer than MinimumOSVersion 16.0 (or unreadable): $f"; exit 1; }
+            for minos in ${minos_all}; do
+              echo "minos $f ${minos}" | tee -a iphone-ci-logs/ipa.log
+              if ! [[ "${minos}" =~ ^(0*16(\.0+(\.[0-9]+)?)?|0*([0-9]|1[0-5])(\.[0-9]+)*)$ ]]; then
+                echo "minos ${minos} is newer than MinimumOSVersion 16.0 (or unreadable): $f"; exit 1
+              fi
+            done
+          done
+          # Ad-hoc sign inside-out so structure verifies; free-signing
+          # (signing tool Elias chose) replaces this on Elias's side.
+          for f in "${APP}/Frameworks/"*.dylib; do
+            codesign --force --sign - --timestamp=none "$f"
+          done
+          codesign --force --sign - --timestamp=none "${APP}/Frameworks/MoltenVK.framework"
+          codesign --force --sign - --timestamp=none "${APP}"
+          codesign --verify --deep --strict "${APP}"
+          # Hard asserts: arm64, no game files, identity exact
+          bin_file="$(file "${APP}/${APP_NAME}")"
+          case "${bin_file}" in *arm64*) ;; *) echo "not arm64"; exit 1 ;; esac
+          big_count="$(find "${APP}" -iname '*.big' | wc -l | tr -d ' ')"
+          [ "${big_count}" = "0" ] || { echo "game .big files bundled: ${big_count}"; exit 1; }
+          [ ! -e "${APP}/GameData" ] || { echo "GameData must not ship (Documents trap)"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${APP}/Info.plist" | grep -Fqx "${BUNDLE_ID}"
+          otool -L "${APP}/${APP_NAME}" | tee iphone-ci-logs/ipa-otool.log
+          (cd iphone-ci-logs && zip -qry "GeneralsMobile-simulator-app.zip" Payload)
+          ls -lh "iphone-ci-logs/GeneralsMobile-simulator-app.zip" | tee -a iphone-ci-logs/ipa.log
+          unzip -l "iphone-ci-logs/GeneralsMobile-simulator-app.zip" | tee -a iphone-ci-logs/ipa.log
+          rm -rf "${work}"
+
+
+      - name: Boot simulator, install, launch, capture evidence
+        id: boot
+        working-directory: source
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          APP="iphone-ci-logs/Payload/GeneralsMobile.app"
+          BUNDLE_ID="com.eliasgenerals.zerohour"
+          test -d "${APP}" || { echo "simulator app missing: ${APP}"; exit 1; }
+          xcrun simctl list devices available | tee iphone-ci-logs/simulator-devices.log
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          data=json.load(sys.stdin)
+          cands=[]
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devices:
+                  if d.get("isAvailable") and d.get("name","").startswith("iPhone"):
+                      cands.append((runtime, d["name"], d["udid"]))
+          if not cands:
+              sys.exit("no available iPhone simulator")
+          cands.sort()
+          print(cands[-1][2])
+          ')"
+          echo "simulator UDID: ${UDID}" | tee iphone-ci-logs/simulator-test.log
+          xcrun simctl boot "${UDID}" || true
+          xcrun simctl bootstatus "${UDID}" -b 2>&1 | tee -a iphone-ci-logs/simulator-test.log
+          xcrun simctl install "${UDID}" "${APP}" 2>&1 | tee -a iphone-ci-logs/simulator-test.log
+          CONTAINER="$(xcrun simctl get_app_container "${UDID}" "${BUNDLE_ID}" data)"
+          echo "app container: ${CONTAINER}" | tee -a iphone-ci-logs/simulator-test.log
+          mkdir -p "${CONTAINER}/Documents/fonts"
+          cp iphone-ci-logs/iphone-documents-files/fonts/*.ttf "${CONTAINER}/Documents/fonts/" || true
+          cp iphone-ci-logs/iphone-documents-files/dxvk.conf iphone-ci-logs/iphone-documents-files/Options.ini "${CONTAINER}/Documents/" || true
+          ls -la "${CONTAINER}/Documents" | tee -a iphone-ci-logs/simulator-test.log
+          # Launch outcome is evidence, not a gate: with no game files
+          # the engine may exit or crash after init. Install/boot
+          # failures above DO fail the step.
+          set +e
+          xcrun simctl launch "${UDID}" "${BUNDLE_ID}" > iphone-ci-logs/simulator-launch.log 2>&1
+          launch_rc=$?
+          echo "launch exit: ${launch_rc}" | tee -a iphone-ci-logs/simulator-test.log
+          printf '%s\n' "${launch_rc}" > iphone-ci-logs/simulator-launch-exit.txt
+          cat iphone-ci-logs/simulator-launch.log | tee -a iphone-ci-logs/simulator-test.log
+          sleep 25
+          xcrun simctl io "${UDID}" screenshot iphone-ci-logs/simulator-screenshot.png 2>&1 | tee -a iphone-ci-logs/simulator-test.log
+          xcrun simctl spawn "${UDID}" launchctl list > iphone-ci-logs/simulator-processes.log 2>&1
+          grep -i generals iphone-ci-logs/simulator-processes.log | tee -a iphone-ci-logs/simulator-test.log || echo "app process not running after 25s (see crash/log evidence)" | tee -a iphone-ci-logs/simulator-test.log
+          xcrun simctl spawn "${UDID}" log show --last 3m --predicate 'process CONTAINS[c] "Generals"' > iphone-ci-logs/simulator-app-log.txt 2>&1
+          tail -n 100 iphone-ci-logs/simulator-app-log.txt | tee -a iphone-ci-logs/simulator-test.log
+          mkdir -p iphone-ci-logs/simulator-crash-reports
+          cp -R "${HOME}/Library/Logs/DiagnosticReports/"*Generals* iphone-ci-logs/simulator-crash-reports/ 2>/dev/null || true
+          ls -la iphone-ci-logs/simulator-crash-reports | tee -a iphone-ci-logs/simulator-test.log
+          xcrun simctl terminate "${UDID}" "${BUNDLE_ID}" 2>/dev/null
+          xcrun simctl shutdown "${UDID}" 2>/dev/null
+          set -e
+          test -s iphone-ci-logs/simulator-screenshot.png || { echo "screenshot capture failed or empty"; exit 1; }
+          ls -lh iphone-ci-logs/simulator-screenshot.png iphone-ci-logs/simulator-test.log
+
+
+      - name: Simulator diagnostics and step summary (evidence, never gates)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set +e
+          set -uo pipefail
+          mkdir -p source/iphone-ci-logs
+          out="source/iphone-ci-logs/simulator-diagnostics.txt"
+          {
+            echo "job: simulator (evidence only, continue-on-error)"
+            echo "app repo commit: ${{ github.sha }}"
+            echo "version: ${GM_VERSION:-unknown} build: ${GM_BUILD:-unknown}"
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            ls -lhR source/iphone-ci-logs
+          } > "${out}" 2>&1 || true
+          cat "${out}"
+          {
+            echo "## Simulator job (evidence only)"
+            if [ "${{ steps.boot.outcome }}" = "success" ] && [ -s source/iphone-ci-logs/simulator-screenshot.png ] && grep -q '^0$' source/iphone-ci-logs/simulator-launch-exit.txt; then
+              echo "Simulator booted, app installed and launched (launch exit 0; check simulator-test.log for whether the app process was still running after 25s); screenshot and logs are in artifact iphone-all-at-once-simulator-evidence-attempt${{ github.run_attempt }} (expires in 7 days). No game files were bundled, so a missing-files exit, black screen or crash after launch is expected evidence, not gameplay proof. This summary is written before the upload runs: if that artifact is missing, the evidence uploads did not deliver it (failed, cancelled, or timed out - check the upload steps above); unless the run was cancelled or timed out, this job is continue-on-error, so the run can still be green and the device IPA is unaffected."
+            elif [ "${{ steps.boot.outcome }}" = "success" ] && [ -s source/iphone-ci-logs/simulator-screenshot.png ]; then
+              echo "Simulator booted and app installed, but launch is not proven (no launch exit 0 recorded by the launch step; the screenshot may show the home screen). Check simulator-test.log for the launch exit code and whether the app process was still running after 25s. Screenshot and logs are in artifact iphone-all-at-once-simulator-evidence-attempt${{ github.run_attempt }} (expires in 7 days). This summary is written before the upload runs: if that artifact is missing, the evidence uploads did not deliver it (failed, cancelled, or timed out - check the upload steps above); unless the run was cancelled or timed out, this job is continue-on-error, so the run can still be green and the device IPA is unaffected."
+            else
+              echo "Simulator evidence incomplete (boot outcome: ${{ steps.boot.outcome }}). Check the screenshot and the logs that were created (simulator-test.log / configure.log / build.log) in artifact iphone-all-at-once-simulator-evidence-attempt${{ github.run_attempt }} if present (expires in 7 days). This summary is written before the upload runs: if that artifact is missing, the evidence uploads did not deliver it (failed, cancelled, or timed out - check the upload steps above); unless the run was cancelled or timed out, this job is continue-on-error, so the run can still be green and the device IPA is unaffected."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}" || true
+
+      - name: Upload simulator evidence (screenshot, logs, app) (always, even on failure)
+        id: upload-artifact
+        if: always()
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-all-at-once-simulator-evidence-attempt${{ github.run_attempt }}
+          path: source/iphone-ci-logs/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 7
+
+      - name: Retry upload simulator evidence
+        if: always() && steps.upload-artifact.outcome == 'failure'
+        timeout-minutes: 10
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-all-at-once-simulator-evidence-attempt${{ github.run_attempt }}
+          path: source/iphone-ci-logs/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 7
