@@ -4,7 +4,7 @@ Current payload: Generals Mobile iPhone V2.1 build 10638 (must
 match `build-info.env`).
 
 These files are read by the all-at-once self-source workflow
-(`build-iphone-all-at-once-nored10.yml`, uploaded once to
+(`build-iphone-all-at-once-nored12.yml`, uploaded once to
 `.github/workflows/` on the default branch). Changing their
 contents needs no new workflow upload (renaming/removing the named
 patches/documents, adding top-level entries, or touching
@@ -70,6 +70,9 @@ including on case-insensitive filesystems.
   `iphone-documents-files/` folder, beside the IPA: first-run steps,
   the exact test checklist (interface sizes, touch, memory), credits,
   and `PARITY-READINESS.txt`.
+- `app-icon.png` — 1024x1024 iPhone app icon, exact Android
+  winged-shield emblem on graphite (same emblem as the phone and
+  Telegram icon). Both jobs resize it into the app bundle.
 - `parity-config.json` — gate record only. The workflow checks it
   against a strict known schema at every depth: exact keys in
   every object (nested empty objects and deleted gates/flags are
