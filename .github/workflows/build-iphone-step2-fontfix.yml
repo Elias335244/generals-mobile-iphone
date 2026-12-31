@@ -1,0 +1,522 @@
+name: iPhone Step2 font-fix unsigned IPA
+
+# Manual start only. Uploading this file never starts a build.
+# Device only: upstream has no arm64-ios-simulator triplet and its DXVK
+# meson cross file is iphoneos-only, so a simulator choice would be fake.
+# Unsigned compile proof only: no signing, no IPA, no secrets, no game files.
+#
+# Audited fixes vs build-iphone-intel-fast.yml:
+# - vcpkg clone commit 42e4e33e (2026-07-06) is intentionally newer than
+#   the manifest builtin-baseline 533a5fda (2025-04-03): the ffmpeg
+#   8.1.1#2 override only exists in the newer versions database. Full
+#   clone kept; cache key now carries both SHAs.
+# - Only the DXVK submodule is fetched, not every reference submodule,
+#   and the build script's recursive submodule update is not used.
+# - pip tools pinned, no Homebrew installs at all. cmake==4.3.3 does
+#   not exist on PyPI (never published; the audited run died on it).
+#   Verified 2026-12-31 by pip download with Intel macOS + Python 3.12
+#   platform tags: cmake-4.3.2-py3-none-macosx_10_10_universal2.whl,
+#   ninja-1.13.2-py3-none-macosx_10_9_universal2.whl and
+#   meson-1.13.0-py3-none-any.whl all resolve and download.
+# - ccache shim removed: it cached nothing. SAGE_USE_CCACHE=OFF instead.
+# - Realistic timeouts: vcpkg manifest install happens in Configure.
+# - Cache save skipped on exact hit; binary found and copied to logs.
+# - DXVK nested submodules fetched: the cmake432 run reached Meson and
+#   died "Missing Vulkan-Headers" (vulkan/vulkan.h NO) because only the
+#   outer DXVK submodule was fetched. DXVK's meson.build uses its own
+#   include/vulkan + include/spirv header submodules when present and
+#   otherwise check_header()s the sysroot, which has no Vulkan headers;
+#   VULKAN_SDK alone never adds an include path to the Meson cross file.
+#   Fetching all four nested submodules (Vulkan-Headers, SPIRV-Headers,
+#   mingw-directx-headers, libdisplay-info) at their pinned commits is
+#   the upstream-intended layout; verified locally 2026-12-31.
+# Full-study fixes vs vkheaders (2026-12-31, 3 workers + upstream read):
+# - Job timeout 355 (step allowances summed past the old 240 job cap);
+#   Configure 110 / Build 140 for cold vcpkg + 1448 targets on 4 cores.
+# - vcpkg cache saved right after Configure (a red Build keeps it),
+#   buildtrees/packages pruned before Build, Vulkan installer dir deleted.
+# - Xcode 16.4 hard-required (no silent fallback under a lying cache key).
+# - No -g in RelWithDebInfo flags (proof only; disk/time on 14 GB SSD).
+# - DXVK dylibs + arm64 arch asserted, not masked by || true.
+# - persist-credentials off; vcpkg HEAD asserted; upload warn-only.
+# - PKG_CONFIG_LIBDIR isolates DXVK Meson from host SDL2/GLFW .pc files
+#   (silent wrong-WSI risk) + SDL3.pc uppercase copy (pkg-config is
+#   case-sensitive; lowercase sdl3.pc only worked via APFS).
+# - glslangValidator hard-checked in the Vulkan step (DXVK requires it;
+#   fail in minute 2, not after vcpkg+configure).
+# - DXVK dylib proof uses real Meson output paths (_deps/dxvk-build-
+#   macos/src/...); the build-dir copies belong to an ALL target that
+#   --target z_generals never builds. All dylibs + otool -L in artifact.
+# - Inert CMAKE_XCODE_ATTRIBUTE signing flags removed (Ninja ignores).
+# Xcode-fix vs studied (2026-12-31, studied run #1 red in 14s):
+# preflight `xcodebuild -version | grep -q` under pipefail died with
+# Broken pipe: grep matched line 1 and closed the pipe, xcodebuild
+# crashed writing line 2, so a correct Xcode 16.4 failed the check.
+# Every early-closing pipe (grep -q / head / sed 1p on a producer)
+# is replaced by capture-first checks; no producer can be SIGPIPEd.
+# Same full study found more certain reds, also fixed here:
+# - Build line 1 `cp sdl3.pc SDL3.pc` dies on case-insensitive APFS
+#   (same file, cp exits 1) after burning all of Configure; the copy
+#   now only runs when SDL3.pc truly does not exist.
+# - Static artifact name 409s on any re-run; overwrite: true added.
+# - Cache restore/save timeouts were hard failures before Build;
+#   both are continue-on-error now, and vcpkg trees are pruned
+#   before the cache save (disk peak on the 14 GB SSD).
+# - Checkout/setup-python had no timeout cap; both capped at 5.
+# - Copying every .dylib into logs removed (basename collisions
+#   could overwrite the asserted DXVK dylibs; upload bloat).
+
+# STEP 2 after Xcode-fix green (36m34s, 2026-12-31): package the same
+# pinned iOS engine as an UNSIGNED .ipa Elias can free-sign/sideload on
+# his iPhone X, with Generals Mobile identity (bundle
+# com.eliasgenerals.zerohour, display "Generals Mobile", V2.1), Files-app
+# sharing for his OWN game files, embedded DXVK/SDL/OpenAL/MoltenVK,
+# Liberation fonts + dxvk.conf/Options.ini ship BESIDE the IPA in
+# iphone-documents-files/ for Elias to copy into Documents with his
+# game files. NO GameData/ in the bundle: upstream chdirs there if it
+# merely exists and tidy-deletes Documents .big files. NO game files
+# are bundled (asserted: zero .big in the IPA); engine uses Documents assets
+# (upstream --dev fallback).
+# This is NOT exact Android parity yet: no Elias launcher/December/
+# online/LAN/mods/cheats transplant in this file. It proves install +
+# boot + import + first skirmish on the X (W3 Phase 2 gate), which must
+# pass before transplant steps. Unsigned: AltStore/Sideloadly free-signs
+# it (7-day expiry); it does not install as-is.
+#
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: iphone-step2-fontfix-unsigned-ipa
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    name: Step2 font-fix unsigned IPA (device, Intel host)
+    runs-on: macos-15-intel
+    timeout-minutes: 355
+    env:
+      VULKAN_SDK_VERSION: "1.4.313.1"
+      VCPKG_COMMIT: "42e4e33e1505c9f47b58c21e0f557c1571b751ee"
+      VCPKG_BASELINE: "533a5fda5c0646d1771345fb572e759283444d5f"
+      VCPKG_ROOT: ${{ github.workspace }}/source/vcpkg
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/source/.vcpkg-cache,readwrite"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Checkout pinned iOS engine source (no submodules yet)
+        timeout-minutes: 5
+        uses: actions/checkout@v6
+        with:
+          repository: ammaarreshi/Generals-Mac-iOS-iPad
+          ref: c5c8c4d3e757033d9ab464f6bd6e15e91e0e742f
+          path: source
+          submodules: false
+          persist-credentials: false
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+          restore-keys: |
+            vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-
+
+      - name: Preflight (runner, Xcode, iPhoneOS SDK)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p source/iphone-ci-logs
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          else
+            echo "Xcode 16.4 missing; refusing silent fallback (cache key claims xcode16.4)"
+            ls /Applications | grep -i '^Xcode' || true
+            exit 1
+          fi
+          xcode_version="$(xcodebuild -version)"
+          case "${xcode_version}" in
+            *"Xcode 16.4"*) ;;
+            *) echo "Selected Xcode is not 16.4"; printf '%s\n' "${xcode_version}"; exit 1 ;;
+          esac
+          {
+            echo "host: $(uname -m) $(sw_vers -productName) $(sw_vers -productVersion)"
+            xcodebuild -version
+            echo "iphoneos SDK: $(xcrun --sdk iphoneos --show-sdk-path)"
+            echo "iphoneos SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
+            ls /Applications | grep -i '^Xcode' || true
+            df -h . | tail -n 1
+          } | tee source/iphone-ci-logs/preflight.log
+          [ "$(uname -m)" = "x86_64" ] || { echo "Expected Intel runner"; exit 1; }
+          grep -q '"ios-vulkan"' source/CMakePresets.json
+          grep -q '"builtin-baseline"' source/vcpkg.json
+          test -f source/cmake/triplets/arm64-ios.cmake
+          test -f source/Patches/dxvk-ios.patch
+          for tool in autoconf automake libtool glslangValidator nasm perl pkg-config; do
+            printf 'host-tool %s: %s\n' "${tool}" "$(command -v "${tool}" || echo MISSING)"
+          done | tee -a source/iphone-ci-logs/preflight.log
+
+      - name: Install official Vulkan SDK (MoltenVK iOS slice)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          slice="ios-arm64"
+          version="${VULKAN_SDK_VERSION}"
+          root="${HOME}/VulkanSDK/${version}"
+          sdk="${root}/macOS"
+          lib="${sdk}/lib/MoltenVK.xcframework/${slice}/libMoltenVK.a"
+          if [ ! -f "${lib}" ]; then
+            work="$(mktemp -d "${RUNNER_TEMP}/vulkan-sdk.XXXXXX")"
+            archive="${work}/vulkansdk-macos-${version}.zip"
+            url="https://sdk.lunarg.com/sdk/download/${version}/mac/vulkansdk-macos-${version}.zip"
+            echo "Downloading official Vulkan SDK ${version}: ${url}"
+            curl --fail --location --retry 3 --retry-delay 5 \
+              --output "${archive}" "${url}"
+            unzip -q "${archive}" -d "${work}"
+            installer="${work}/vulkansdk-macOS-${version}.app/Contents/MacOS/vulkansdk-macOS-${version}"
+            if [ ! -x "${installer}" ]; then
+              echo "Vulkan SDK installer not found after unzip: ${installer}"
+              find "${work}" -maxdepth 3 -print
+              exit 1
+            fi
+            rm -rf "${root}"
+            mkdir -p "$(dirname "${root}")"
+            "${installer}" --root "${root}" \
+              --accept-licenses --default-answer --confirm-command \
+              install com.lunarg.vulkan.core com.lunarg.vulkan.ios copy_only=1
+            rm -rf "${work}"
+          fi
+          if [ ! -f "${lib}" ] || [ ! -f "${sdk}/lib/libMoltenVK.dylib" ]; then
+            echo "MoltenVK iOS slice or macOS dylib missing under ${sdk}"
+            find "${root}" -path '*MoltenVK*' -maxdepth 6 -print 2>/dev/null || true
+            exit 1
+          fi
+          if [ ! -f "${sdk}/include/vulkan/vulkan.h" ]; then
+            echo "Vulkan header missing: ${sdk}/include/vulkan/vulkan.h"
+            find "${sdk}/include" -maxdepth 2 -print 2>/dev/null | head -n 50 || true
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "PKG_CONFIG_PATH=${sdk}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+          test -x "${sdk}/bin/glslangValidator" || { echo "glslangValidator missing in Vulkan SDK bin (DXVK shader compile requires it)"; ls "${sdk}/bin" || true; exit 1; }
+          glslang_version="$("${sdk}/bin/glslangValidator" --version)"
+          printf '%s\n' "${glslang_version%%$'\n'*}"
+          ls -lh "${lib}" "${sdk}/lib/libMoltenVK.dylib" "${sdk}/include/vulkan/vulkan.h"
+          ls "${sdk}/lib/pkgconfig" 2>/dev/null || echo "no pkgconfig dir in Vulkan SDK (DXVK uses its header submodules)"
+
+      - name: Set up Python x64 (ready-made, no Homebrew)
+        timeout-minutes: 5
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install tools fast (cmake 4.3.2 pinned pip wheels, no brew)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -c "import platform,sys; print(sys.version); print(platform.machine())"
+          python -m pip install --only-binary=:all: \
+            "cmake==4.3.2" "ninja==1.13.2" "meson==1.13.0"
+          for tool in cmake ninja meson pkg-config python3; do
+            printf '%s: %s\n' "${tool}" "$(command -v "${tool}")"
+          done
+          cmake_version="$(cmake --version)"
+          printf '%s\n' "${cmake_version%%$'\n'*}"
+          ninja --version
+          meson --version
+          pkg-config --version
+          if command -v glslangValidator >/dev/null 2>&1; then
+            glslang_version="$(glslangValidator --version)"
+            printf '%s\n' "${glslang_version%%$'\n'*}"
+          else
+            echo "glslangValidator not on PATH (DXVK shader compile may need it)"
+          fi
+
+      - name: Fetch DXVK submodule with nested headers and pinned vcpkg
+        working-directory: source
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 references/fbraz3-dxvk \
+            2>&1 | tee iphone-ci-logs/submodule.log
+          test -e references/fbraz3-dxvk/.git
+          test -f Patches/dxvk-ios.patch
+          # DXVK needs its own nested submodules: without them Meson dies
+          # "Missing Vulkan-Headers" (then SPIRV-Headers, then the
+          # libdisplay-info fallback). Pinned commits, depth 1.
+          git -C references/fbraz3-dxvk submodule update --init --depth 1 \
+            2>&1 | tee -a iphone-ci-logs/submodule.log
+          git -C references/fbraz3-dxvk submodule status \
+            | tee -a iphone-ci-logs/submodule.log
+          for f in \
+            references/fbraz3-dxvk/include/vulkan/include/vulkan/vulkan.h \
+            references/fbraz3-dxvk/include/spirv/include/spirv/unified1/spirv.hpp \
+            references/fbraz3-dxvk/subprojects/libdisplay-info/meson.build; do
+            test -f "${f}" || { echo "DXVK nested file missing: ${f}"; exit 1; }
+            ls -lh "${f}"
+          done
+          test -d references/fbraz3-dxvk/include/native/directx
+          ls references/fbraz3-dxvk/include/native/directx
+          if [ ! -x vcpkg/vcpkg ]; then
+            rm -rf vcpkg
+            git clone https://github.com/microsoft/vcpkg.git vcpkg \
+              2>&1 | tee iphone-ci-logs/vcpkg-clone.log
+            git -C vcpkg checkout "${VCPKG_COMMIT}" \
+              2>&1 | tee -a iphone-ci-logs/vcpkg-clone.log
+            ./vcpkg/bootstrap-vcpkg.sh -disableMetrics \
+              2>&1 | tee iphone-ci-logs/vcpkg-bootstrap.log
+          fi
+          ./vcpkg/vcpkg version | tee iphone-ci-logs/vcpkg-version.log
+          git -C vcpkg rev-parse HEAD | tee -a iphone-ci-logs/vcpkg-version.log
+          [ "$(git -C vcpkg rev-parse HEAD)" = "${VCPKG_COMMIT}" ] || { echo "vcpkg HEAD is not the pinned commit"; exit 1; }
+          df -h . | tail -n 1
+
+      - name: Configure (ios-vulkan preset, vcpkg installs here)
+        id: configure
+        working-directory: source
+        timeout-minutes: 110
+        run: |
+          set -euo pipefail
+          cmake --preset ios-vulkan \
+            -DSAGE_USE_CCACHE=OFF \
+            -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJC_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            -DCMAKE_OBJCXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" \
+            2>&1 | tee iphone-ci-logs/configure.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/configure.log
+          du -sh vcpkg build .vcpkg-cache 2>/dev/null | tee -a iphone-ci-logs/configure.log || true
+
+      - name: Prune vcpkg build trees (disk, installed tree stays)
+        if: steps.configure.outcome == 'success'
+        continue-on-error: true
+        working-directory: source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          rm -rf vcpkg/buildtrees vcpkg/packages
+          df -h . | tail -n 1
+
+      - name: Save vcpkg binary cache (after Configure and Prune, before Build)
+        if: always() && steps.configure.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: source/.vcpkg-cache
+          key: vcpkg-ios-device-c5c8c4d-${{ env.VCPKG_COMMIT }}-${{ env.VCPKG_BASELINE }}-xcode16.4-vulkan${{ env.VULKAN_SDK_VERSION }}-${{ hashFiles('source/vcpkg.json', 'source/cmake/triplets/arm64-ios.cmake', 'source/CMakePresets.json') }}
+
+      - name: Build z_generals (unsigned)
+        working-directory: source
+        env:
+          PKG_CONFIG_LIBDIR: ${{ github.workspace }}/source/build/ios-vulkan/sdl3-pkgconfig
+        timeout-minutes: 140
+        run: |
+          set -euo pipefail
+          test -f build/ios-vulkan/sdl3-pkgconfig/sdl3.pc || { echo "sdl3.pc missing after Configure"; ls build/ios-vulkan/sdl3-pkgconfig || true; exit 1; }
+          if [ ! -e build/ios-vulkan/sdl3-pkgconfig/SDL3.pc ]; then
+            cp build/ios-vulkan/sdl3-pkgconfig/sdl3.pc build/ios-vulkan/sdl3-pkgconfig/SDL3.pc
+          fi
+          jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+          cmake --build build/ios-vulkan --target z_generals -j "${jobs}" \
+            2>&1 | tee iphone-ci-logs/build.log
+          bin="$(find build/ios-vulkan -path '*.app/GeneralsXZH' -type f -print -quit)"
+          [ -n "${bin}" ] || bin="$(find build/ios-vulkan \( -name GeneralsXZH -o -name z_generals \) -type f -print -quit)"
+          if [ -z "${bin}" ]; then
+            echo "GeneralsXZH binary not found"
+            find build/ios-vulkan -maxdepth 3 -type f | sed -n '1,50p' || true
+            exit 1
+          fi
+          cp "${bin}" iphone-ci-logs/GeneralsXZH
+          bin_file="$(file "${bin}")"
+          printf '%s\n' "${bin_file}" | tee iphone-ci-logs/binary.log
+          case "${bin_file}" in *arm64*) ;; *) echo "Binary is not arm64"; exit 1 ;; esac
+          for dylib in build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib; do
+            test -f "${dylib}" || { echo "DXVK dylib missing: ${dylib}"; exit 1; }
+            dylib_file="$(file "${dylib}")"
+            printf '%s\n' "${dylib_file}" | tee -a iphone-ci-logs/binary.log
+            case "${dylib_file}" in *arm64*) ;; *) echo "DXVK dylib is not arm64: ${dylib}"; exit 1 ;; esac
+            cp "${dylib}" iphone-ci-logs/
+          done
+          ls -lh "${bin}" build/ios-vulkan/_deps/dxvk-build-macos/src/d3d8/libdxvk_d3d8.0.dylib \
+            build/ios-vulkan/_deps/dxvk-build-macos/src/d3d9/libdxvk_d3d9.0.dylib \
+            | tee -a iphone-ci-logs/binary.log
+          otool -L "${bin}" | tee iphone-ci-logs/otool.log || true
+          ls -lh iphone-ci-logs/ | tee -a iphone-ci-logs/binary.log
+          df -h . | tail -n 1 | tee -a iphone-ci-logs/binary.log
+
+      - name: Package unsigned IPA (Generals Mobile identity, no game files)
+        working-directory: source
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          APP_NAME="GeneralsMobile"
+          BUNDLE_ID="com.eliasgenerals.zerohour"
+          BUILD_DIR="build/ios-vulkan"
+          GAME_BIN="${BUILD_DIR}/GeneralsMD/GeneralsXZH.app/GeneralsXZH"
+          if [ ! -f "${GAME_BIN}" ]; then
+            GAME_BIN="$(find "${BUILD_DIR}" -path '*.app/GeneralsXZH' -type f -print -quit)"
+          fi
+          [ -n "${GAME_BIN}" ] && [ -f "${GAME_BIN}" ] || { echo "engine binary missing"; exit 1; }
+          # Pinned dynamic MoltenVK.framework (DXVK dlopens it from bundle)
+          MVK_VERSION="v1.4.1"
+          MVK_SHA256="54336b90212c390ed5935c96460aed3bf651ad7d3c0f0e956586ce18e9c0b701"
+          work="$(mktemp -d "${RUNNER_TEMP}/step2.XXXXXX")"
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 300 --output "${work}/MoltenVK-ios.tar" \
+            "https://github.com/KhronosGroup/MoltenVK/releases/download/${MVK_VERSION}/MoltenVK-ios.tar"
+          echo "${MVK_SHA256}  ${work}/MoltenVK-ios.tar" | shasum -a 256 -c -
+          tar -xf "${work}/MoltenVK-ios.tar" -C "${work}"
+          MVK_FRAMEWORK="${work}/MoltenVK/MoltenVK/dynamic/MoltenVK.xcframework/ios-arm64/MoltenVK.framework"
+          [ -d "${MVK_FRAMEWORK}" ] || { echo "MoltenVK.framework missing"; find "${work}" -maxdepth 6 -name 'MoltenVK.framework' -print; exit 1; }
+          # Pinned Liberation fonts renamed as the game expects.
+          # Step2 run1 red: releases/download URL 404s for this asset;
+          # upstream stage-fonts.sh uses files/7261482 (SHA unchanged,
+          # verified 2026-12-31 by real download).
+          LIB_VERSION="2.1.5"
+          LIB_SHA256="7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0"
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 180 --output "${work}/liberation.tar.gz" \
+            "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-${LIB_VERSION}.tar.gz"
+          echo "${LIB_SHA256}  ${work}/liberation.tar.gz" | shasum -a 256 -c -
+          tar -xzf "${work}/liberation.tar.gz" -C "${work}"
+          FONT_FILE="$(find "${work}" -name 'LiberationSans-Regular.ttf' -print -quit)"
+          FONT_SRC="$(dirname "${FONT_FILE}")"
+          [ -n "${FONT_FILE}" ] || { echo "Liberation fonts missing"; exit 1; }
+          # Assemble .app (upstream --dev layout, manual shell: no signing)
+          rm -rf iphone-ci-logs/Payload
+          APP="iphone-ci-logs/Payload/${APP_NAME}.app"
+          mkdir -p "${APP}/Frameworks" "iphone-ci-logs/iphone-documents-files/fonts"
+          cp "${GAME_BIN}" "${APP}/${APP_NAME}"
+          chmod +x "${APP}/${APP_NAME}"
+          DXVK_BUILD="${BUILD_DIR}/_deps/dxvk-build-macos"
+          for lib in \
+            "${DXVK_BUILD}/src/d3d8/libdxvk_d3d8.0.dylib" \
+            "${DXVK_BUILD}/src/d3d9/libdxvk_d3d9.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3-build/libSDL3.0.dylib" \
+            "${BUILD_DIR}/_deps/sdl3_image-build/libSDL3_image.0.dylib" \
+            "${BUILD_DIR}/_deps/openal_soft-build/libopenal.1.24.2.dylib"; do
+            [ -f "${lib}" ] || { echo "required dylib missing: ${lib}"; exit 1; }
+            cp "${lib}" "${APP}/Frameworks/"
+          done
+          if [ -f "${BUILD_DIR}/libgamespy.dylib" ]; then
+            cp "${BUILD_DIR}/libgamespy.dylib" "${APP}/Frameworks/"
+          fi
+          mv "${APP}/Frameworks/libopenal.1.24.2.dylib" "${APP}/Frameworks/libopenal.1.dylib"
+          cp -R "${MVK_FRAMEWORK}" "${APP}/Frameworks/"
+          cp "${FONT_SRC}/LiberationSans-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arial.ttf"
+          cp "${FONT_SRC}/LiberationSans-Bold.ttf" "iphone-ci-logs/iphone-documents-files/fonts/arialbold.ttf"
+          cp "${FONT_SRC}/LiberationMono-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/couriernew.ttf"
+          cp "${FONT_SRC}/LiberationSerif-Regular.ttf" "iphone-ci-logs/iphone-documents-files/fonts/timesnewroman.ttf"
+          cp ios/config/dxvk.conf "iphone-ci-logs/iphone-documents-files/dxvk.conf"
+          cp ios/config/Options.ini "iphone-ci-logs/iphone-documents-files/Options.ini"
+          ICON_SRC="ios/Stub/Assets.xcassets/AppIcon.appiconset/icon.png"
+          sips -z 120 120 "${ICON_SRC}" --out "${APP}/AppIcon60x60@2x.png" >/dev/null
+          sips -z 180 180 "${ICON_SRC}" --out "${APP}/AppIcon60x60@3x.png" >/dev/null
+          sips -z 152 152 "${ICON_SRC}" --out "${APP}/AppIcon76x76@2x.png" >/dev/null
+          sips -z 167 167 "${ICON_SRC}" --out "${APP}/AppIcon83.5x83.5@2x.png" >/dev/null
+          printf 'APPL????' > "${APP}/PkgInfo"
+          python3 - "${APP}" "${APP_NAME}" "${BUNDLE_ID}" <<'PYEOF'
+          import plistlib, sys
+          app, name, bundle = sys.argv[1], sys.argv[2], sys.argv[3]
+          info = {
+              "CFBundleDevelopmentRegion": "en",
+              "CFBundleDisplayName": "Generals Mobile",
+              "CFBundleExecutable": name,
+              "CFBundleIdentifier": bundle,
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleName": "Generals Mobile",
+              "CFBundlePackageType": "APPL",
+              "CFBundleShortVersionString": "2.1",
+              "CFBundleVersion": "10636",
+              "CFBundleIconFiles": ["AppIcon60x60@2x.png", "AppIcon60x60@3x.png",
+                                    "AppIcon76x76@2x.png", "AppIcon83.5x83.5@2x.png"],
+              "MinimumOSVersion": "16.0",
+              "LSRequiresIPhoneOS": True,
+              "CFBundleSupportedPlatforms": ["iPhoneOS"],
+              "UIRequiredDeviceCapabilities": ["arm64"],
+              "UIDeviceFamily": [1, 2],
+              "UIFileSharingEnabled": True,
+              "LSSupportsOpeningDocumentsInPlace": True,
+              "UIRequiresFullScreen": True,
+              "UIStatusBarHidden": True,
+              "UIViewControllerBasedStatusBarAppearance": False,
+              "CADisableMinimumFrameDurationOnPhone": True,
+              "UILaunchStoryboardName": "",
+              "UISupportedInterfaceOrientations": [
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight"],
+              "UIApplicationSupportsIndirectInputEvents": True,
+              "NSLocalNetworkUsageDescription": "Used for LAN multiplayer game discovery.",
+          }
+          with open(app + "/Info.plist", "wb") as f:
+              plistlib.dump(info, f, fmt=plistlib.FMT_XML)
+          PYEOF
+          plutil -lint "${APP}/Info.plist"
+          load_cmds="$(otool -l "${APP}/${APP_NAME}")"
+          case "${load_cmds}" in
+            *"path @executable_path/Frameworks "*) ;;
+            *) install_name_tool -add_rpath "@executable_path/Frameworks" "${APP}/${APP_NAME}" ;;
+          esac
+          for f in "${APP}/Frameworks/"*.dylib; do
+            install_name_tool -id "@rpath/$(basename "$f")" "$f"
+            install_name_tool -add_rpath "@loader_path" "$f" 2>/dev/null || true
+          done
+          rm -rf "${APP}/Frameworks/MoltenVK.framework/_CodeSignature"
+          for f in "${APP}/${APP_NAME}" "${APP}/Frameworks/"*.dylib "${APP}/Frameworks/MoltenVK.framework/MoltenVK"; do
+            deps="$(otool -L "$f")"
+            case "${deps}" in *"/Users/runner"*|*"/opt/"*) echo "build-machine path in $f"; printf '%s\n' "${deps}"; exit 1 ;; esac
+            minos="$(otool -l "$f" | awk '$1 == "minos" && !found { print $2; found = 1 }')"
+            echo "minos $f ${minos:-unknown}" | tee -a iphone-ci-logs/ipa.log
+            case "${minos}" in 16.*|15.*|14.*|13.*|12.*) ;; *) echo "minos too new for iPhone X: $f ${minos}"; exit 1 ;; esac
+          done
+          # Ad-hoc sign inside-out so structure verifies; free-signing
+          # (AltStore/Sideloadly) replaces this on Elias's side.
+          for f in "${APP}/Frameworks/"*.dylib; do
+            codesign --force --sign - --timestamp=none "$f"
+          done
+          codesign --force --sign - --timestamp=none "${APP}/Frameworks/MoltenVK.framework"
+          codesign --force --sign - --timestamp=none "${APP}"
+          codesign --verify --deep --strict "${APP}"
+          # Hard asserts: arm64, no game files, identity exact
+          bin_file="$(file "${APP}/${APP_NAME}")"
+          case "${bin_file}" in *arm64*) ;; *) echo "not arm64"; exit 1 ;; esac
+          big_count="$(find "${APP}" -iname '*.big' | wc -l | tr -d ' ')"
+          [ "${big_count}" = "0" ] || { echo "game .big files bundled: ${big_count}"; exit 1; }
+          [ ! -e "${APP}/GameData" ] || { echo "GameData must not ship (Documents trap)"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${APP}/Info.plist" | grep -qx "${BUNDLE_ID}"
+          otool -L "${APP}/${APP_NAME}" | tee iphone-ci-logs/ipa-otool.log
+          (cd iphone-ci-logs && zip -qry "Generals Mobile V2.1.ipa" Payload)
+          ls -lh "iphone-ci-logs/Generals Mobile V2.1.ipa" | tee iphone-ci-logs/ipa.log
+          unzip -l "iphone-ci-logs/Generals Mobile V2.1.ipa" | tee -a iphone-ci-logs/ipa.log
+          rm -rf iphone-ci-logs/Payload "${work}"
+
+
+      - name: Upload logs and unsigned IPA (always, even on failure)
+        id: upload-artifact
+        if: always()
+        timeout-minutes: 15
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-step2-fontfix-unsigned-ipa
+          path: source/iphone-ci-logs/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+
+      - name: Retry upload logs and unsigned IPA
+        if: always() && steps.upload-artifact.outcome == 'failure'
+        timeout-minutes: 15
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-step2-fontfix-unsigned-ipa
+          path: source/iphone-ci-logs/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
