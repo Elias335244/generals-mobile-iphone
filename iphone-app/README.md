@@ -4,7 +4,7 @@ Current payload: Generals Mobile iPhone V2.1 build 10638 (must
 match `build-info.env`).
 
 These files are read by the all-at-once self-source workflow
-(`build-iphone-all-at-once-nored12.yml`, uploaded once to
+(`build-iphone-all-at-once-nored13.yml`, uploaded once to
 `.github/workflows/` on the default branch). Changing their
 contents needs no new workflow upload (renaming/removing the named
 patches/documents, adding top-level entries, or touching
@@ -70,9 +70,16 @@ including on case-insensitive filesystems.
   `iphone-documents-files/` folder, beside the IPA: first-run steps,
   the exact test checklist (interface sizes, touch, memory), credits,
   and `PARITY-READINESS.txt`.
-- `app-icon.png` — 1024x1024 iPhone app icon, exact Android
-  winged-shield emblem on graphite (same emblem as the phone and
-  Telegram icon). Both jobs resize it into the app bundle.
+- `app-icon.png.b64` — 1024x1024 iPhone app icon carried as
+  base64 text (76-column lines), exact Android winged-shield
+  emblem on graphite (same emblem as the phone and Telegram
+  icon). It is text because Muse's GitHub connection pushes
+  text only, not the PNG binary. Validation strictly decodes
+  it early and requires exactly 139713 bytes with SHA-256
+  `50d44bf14757505d5f7bf6ac06c5d176623d4856712ae986747805db38c147dc`
+  and a 1024x1024 PNG header; both jobs then decode it again
+  with the same checks and resize it into the app bundle. A
+  raw `app-icon.png` here is rejected as an unexpected entry.
 - `parity-config.json` — gate record only. The workflow checks it
   against a strict known schema at every depth: exact keys in
   every object (nested empty objects and deleted gates/flags are
