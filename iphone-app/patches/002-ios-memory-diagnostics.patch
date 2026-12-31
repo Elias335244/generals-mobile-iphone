@@ -1,0 +1,72 @@
+diff --git a/GeneralsMD/Code/GameEngineDevice/Source/SDL3GameEngine.cpp b/GeneralsMD/Code/GameEngineDevice/Source/SDL3GameEngine.cpp
+--- a/GeneralsMD/Code/GameEngineDevice/Source/SDL3GameEngine.cpp
++++ b/GeneralsMD/Code/GameEngineDevice/Source/SDL3GameEngine.cpp
+@@ -60,5 +60,25 @@
+ #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+ #include <atomic>
++#include <cstdio>
++#include <sys/resource.h>
++
++// Generals Mobile: memory diagnostics. iOS kills the app with
++// no dialog when resident memory grows too far (iPhone X
++// class, 3 GB RAM; exact per-process limit unproven), so log
++// peak RSS periodically and on every iOS low-memory warning.
++// Diagnostics only; no cache is purged yet,
++// because what is safe to purge needs device proof first.
++static int s_gmLowMemoryCount = 0;
++static void gmLogMemory(const char *reason)
++{
++	struct rusage ru;
++	long peakKb = -1;
++	if (getrusage(RUSAGE_SELF, &ru) == 0) {
++		// ru_maxrss is bytes on Darwin, kilobytes on Linux.
++		peakKb = (long)(ru.ru_maxrss / 1024);
++	}
++	fprintf(stderr, "GM memory (%s): Generals Mobile iPhone V2.1 build 10638, peak RSS %ld KB, low-memory warnings %d\n", reason, peakKb, s_gmLowMemoryCount);
++}
+ 
+ // ---------------------------------------------------------------------------
+ // iOS app lifecycle
+@@ -520,4 +540,7 @@
+ 	// Lifecycle events can fire outside the poll cycle on iOS; catch them
+ 	// immediately so rendering halts before the process is suspended.
+ 	SDL_AddEventWatch(iosLifecycleWatcher, nullptr);
++	// Generals Mobile: touch-timing log deferred until the touch
++	// constants' scope is verified on the pinned tree.
++	gmLogMemory("engine init");
+ #endif
+@@ -555,6 +578,17 @@
+ 	if (iosShouldPauseRendering()) {
+ 		SDL_Delay(50);
+ 		return;
+ 	}
++	// Generals Mobile: one memory line about every 30 seconds
++	// while in front, so the log tail before a memory kill shows
++	// the growth curve.
++	{
++		static Uint64 s_gmLastMemoryLog = 0;
++		const Uint64 nowTicks = SDL_GetTicks();
++		if (nowTicks - s_gmLastMemoryLog >= 30000) {
++			s_gmLastMemoryLog = nowTicks;
++			gmLogMemory("periodic");
++		}
++	}
+ #endif
+ 	GameEngine::update();
+@@ -700,7 +734,16 @@
+ 			case SDL_EVENT_WINDOW_RESIZED:
+ 				handleWindowEvent(event.window);
+ 				break;
+ 
++#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
++			case SDL_EVENT_LOW_MEMORY:
++				// iOS memory warning: count and log it. Purging caches
++				// here needs device proof of what is safe to drop.
++				++s_gmLowMemoryCount;
++				gmLogMemory("low-memory warning");
++				break;
++#endif
++
+ 			default:
+ 				// Ignore other events for now
+ 				break;

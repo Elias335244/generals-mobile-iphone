@@ -1,0 +1,24 @@
+Generals Mobile — credits
+=========================
+Generals Mobile iPhone V2.1 build 10638
+
+Lead Developer: Elias
+Pioneers: Fadi Labib, Reda Fayez, MYSOREZ
+
+Engine lineage (nobody erased):
+- Westwood / EA Pacific — the original game
+- Electronic Arts — GPLv3 source release of Generals and Zero Hour
+- TheSuperHackers — GeneralsGameCode community mainline
+- fighter19 — original Unix port (SDL3 platform work)
+- fbraz3 — GeneralsX macOS/Linux port
+- jmarshall
+- GeneralsOnline
+- ammaarreshi — Generals-Mac-iOS-iPad iOS/iPadOS port this build
+  is based on (pinned commit c5c8c4d3)
+- DXVK, MoltenVK, SDL, SDL_image, OpenAL Soft, FFmpeg, Liberation Fonts
+- GameSpy library, only if it is included in this build
+  (it ships only when libgamespy.dylib exists in the build)
+
+Engine code is GPLv3. Game assets are not included or licensed here;
+you need your own legally owned copy. This is a fan project and is
+not endorsed by Electronic Arts.

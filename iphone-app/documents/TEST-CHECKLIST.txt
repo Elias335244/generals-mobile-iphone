@@ -1,0 +1,55 @@
+Generals Mobile iPhone V2.1 build 10638 - exact test checklist
+=============================================
+Send one screenshot per numbered item. A screen is only "exact"
+when it matches the Android version side by side: placement, letter
+size, colours, panels, spacing, every word, nothing extra, nothing
+missing. Code checks never count as design proof.
+
+A. First run / files
+1. FIRST-RUN-CHECK.txt after first open (all lines, nothing cut).
+2. Main menu after your own game files are copied in.
+3. Close and reopen: settings and files still there.
+
+B. Interface, every screen size you can test
+   (iPhone X notch, a small iPhone, a large iPhone, iPad if possible;
+   turn the phone to both landscape sides - notch left and right)
+4. Intro and main menu: nothing hidden under the notch, nothing
+   stretched wrong, buttons not too big, text readable.
+5. Skirmish setup and Select Map, with map preview.
+6. Options screen, every tab.
+7. LAN lobby screen (upstream screen only; room discovery and
+   Direct Connect are not promised in this build).
+8. Credits screen (upstream screen in this build; Generals
+   Mobile credits are in CREDITS.txt beside the IPA).
+9. Arabic: type an Arabic name; it must stay Arabic and read
+   right-to-left correctly.
+
+C. Touch (upstream gestures in this build - say exactly what feels
+   different from Android)
+10. One finger tap: select a unit and a building; tap a menu button.
+11. One finger drag: selection box around several units.
+12. Long press (hold still about half a second): deselect.
+13. Two finger drag: camera moves. Two finger pinch: zoom in/out.
+14. Drag starting on the minimap, on the control bar, and at the
+    screen edge under the notch.
+15. Tap a text box (for example a name field): keyboard opens,
+    Arabic keyboard works, keyboard does not hide what you type.
+
+D. Memory / long match
+16. Play one full skirmish to the end. Note the time if the app
+    closes by itself with no message (that is iOS killing it for
+    memory). Send generals-stderr.log afterwards; it now contains
+    a peak memory line about every 30 seconds while the game is in
+    front, and a line for every iOS low-memory warning the game
+    receives.
+17. Leave the game with the home gesture mid-match, come back:
+    it must continue, not crash, not black screen.
+
+E. Log lines to look for in generals-stderr.log
+- "GM first-run check:" - what files were found/missing.
+- "GM screen:" - window points, pixels, scale, usable bounds.
+- "GM memory (engine init)" - first memory line at start; not a
+  warning.
+- "GM memory" - peak memory and low-memory warnings. The
+  first-run summary, "GM screen:", "GM memory" lines and
+  FIRST-RUN-CHECK.txt carry the V2.1 build 10638 stamp.

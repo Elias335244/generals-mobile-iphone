@@ -1,0 +1,124 @@
+diff --git a/GeneralsMD/Code/Main/SDL3Main.cpp b/GeneralsMD/Code/Main/SDL3Main.cpp
+--- a/GeneralsMD/Code/Main/SDL3Main.cpp
++++ b/GeneralsMD/Code/Main/SDL3Main.cpp
+@@ -330,12 +330,101 @@
+ 		if (!usingBundleData && home != nullptr) {
+ 			char docs[1024];
+ 			snprintf(docs, sizeof(docs), "%s/Documents", home);
+ 			if (chdir(docs) != 0) {
+ 				fprintf(stderr, "WARNING: chdir(%s) failed: %s\n", docs, strerror(errno));
+ 			} else {
+ 				fprintf(stderr, "INFO: iOS working directory (Documents): %s\n", docs);
+ 			}
+ 		}
++
++		// Generals Mobile: first-run files check (public-safe, diagnostics
++		// only). The engine reads game data from Documents in this build
++		// (no bundle GameData), so a missing file used to mean a black
++		// screen with no explanation. Write an exact found/missing list
++		// to Documents/FIRST-RUN-CHECK.txt and the log instead. Nothing
++		// is moved or deleted, and boot is never blocked: the exact
++		// required set depends on the player's own copy.
++		if (home != nullptr) {
++			char docsDir[1024];
++			snprintf(docsDir, sizeof(docsDir), "%s/Documents", home);
++			// User maps live in Documents/Maps; create it on first run.
++			char mapsDir[1024];
++			snprintf(mapsDir, sizeof(mapsDir), "%s/Maps", docsDir);
++			std::error_code mapsEc;
++			std::filesystem::create_directory(mapsDir, mapsEc);
++			if (mapsEc) fprintf(stderr, "GM first-run check: could not create Maps folder: %s\n", mapsEc.message().c_str());
++			auto gmLower = [](std::string s) {
++				for (char &c : s) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
++				return s;
++			};
++			int gmBigCount = 0;
++			std::string gmBigList;
++			bool gmHasData = false, gmHasWindow = false;
++			std::error_code gmEc;
++			for (std::filesystem::directory_iterator gmIt(docsDir, gmEc), gmEnd;
++			     !gmEc && gmIt != gmEnd; gmIt.increment(gmEc)) {
++				const std::string name = gmIt->path().filename().string();
++				const std::string low = gmLower(name);
++				std::error_code gmEntryEc;
++				if (low.size() > 4 && low.compare(low.size() - 4, 4, ".big") == 0 &&
++				    gmIt->is_regular_file(gmEntryEc) && gmIt->file_size(gmEntryEc) > 0) {
++					++gmBigCount;
++					gmBigList += "  " + name + "\n";
++				}
++				if ((low == "data" || low == "window") && gmIt->is_directory(gmEntryEc)) {
++					std::error_code gmSubEc;
++					const bool gmNonEmpty = std::filesystem::directory_iterator(gmIt->path(), gmSubEc) != std::filesystem::directory_iterator();
++					if (low == "data") gmHasData = gmHasData || (gmNonEmpty && !gmSubEc);
++					if (low == "window") gmHasWindow = gmHasWindow || (gmNonEmpty && !gmSubEc);
++				}
++			}
++			auto gmPresent = [&](const char *rel) {
++				std::error_code gmStatEc;
++				const std::filesystem::path gmPath = std::filesystem::path(docsDir) / rel;
++				return std::filesystem::is_regular_file(gmPath, gmStatEc) && !gmStatEc &&
++				       std::filesystem::file_size(gmPath, gmStatEc) > 0 && !gmStatEc;
++			};
++			struct GmCheck { const char *rel; const char *what; };
++			const GmCheck gmChecks[] = {
++				{"fonts/arial.ttf", "font"},
++				{"fonts/arialbold.ttf", "font"},
++				{"fonts/couriernew.ttf", "font"},
++				{"fonts/timesnewroman.ttf", "font"},
++				{"dxvk.conf", "graphics config"},
++				{"Options.ini", "settings"},
++			};
++			char checkPath[1024];
++			snprintf(checkPath, sizeof(checkPath), "%s/FIRST-RUN-CHECK.txt", docsDir);
++			FILE *check = fopen(checkPath, "w");
++			const bool gmWroteCheck = check != nullptr;
++			if (check) fprintf(check, "Generals Mobile iPhone V2.1 build 10638 - first-run check\n\n");
++			int gmMissing = 0;
++			for (const GmCheck &c : gmChecks) {
++				const bool ok = gmPresent(c.rel);
++				if (!ok) ++gmMissing;
++				fprintf(stderr, "GM first-run check: %s %s (%s)\n", ok ? "OK" : "MISSING", c.rel, c.what);
++				if (check) fprintf(check, "%s %s (%s)\n", ok ? "OK     " : "MISSING", c.rel, c.what);
++			}
++			if (gmBigCount == 0) ++gmMissing;
++			if (!gmHasData) ++gmMissing;
++			if (!gmHasWindow) ++gmMissing;
++			fprintf(stderr, "GM first-run check: %d .big file(s), Data folder %s, Window folder %s\n",
++				gmBigCount, gmHasData ? "present" : "MISSING", gmHasWindow ? "present" : "MISSING");
++			if (check) {
++				fprintf(check, "%s %d .big game file(s) from your own copy\n", gmBigCount > 0 ? "OK     " : "MISSING", gmBigCount);
++				if (!gmBigList.empty()) fputs(gmBigList.c_str(), check);
++				fprintf(check, "%s Data folder from your own copy\n", gmHasData ? "OK     " : "MISSING");
++				fprintf(check, "%s Window folder from your own copy\n", gmHasWindow ? "OK     " : "MISSING");
++				fprintf(check, "\nCopy missing files directly into this Documents folder, not a subfolder.\n");
++				fprintf(check, "انسخ الملفات الناقصة مباشرة في مجلد المستندات هذا، وليس في مجلد فرعي.\n");
++				fclose(check);
++			}
++			if (gmWroteCheck) {
++				fprintf(stderr, "GM first-run check: Generals Mobile iPhone V2.1 build 10638, %d missing item(s); see FIRST-RUN-CHECK.txt\n", gmMissing);
++			} else {
++				fprintf(stderr, "GM first-run check: Generals Mobile iPhone V2.1 build 10638, %d missing item(s); could not write FIRST-RUN-CHECK.txt\n", gmMissing);
++			}
++		}
+ 
+ 		if (home != nullptr) {
+ 			// Keep DXVK's shader cache in Library/Caches: purgeable under
+@@ -470,3 +559,18 @@
+ 			int winW = 0, winH = 0;
+ 			SDL_GetWindowSizeInPixels(TheSDL3Window, &winW, &winH);
++			// Generals Mobile: screen-size diagnostics for exact-interface
++			// checks on every screen size. Log only; layout is unchanged
++			// until screenshot-approved (notch/safe-area treatment is a
++			// design decision, not something to invent here).
++			{
++				int ptW = 0, ptH = 0;
++				SDL_GetWindowSize(TheSDL3Window, &ptW, &ptH);
++				SDL_Rect usable = {0, 0, 0, 0};
++				const SDL_DisplayID disp = SDL_GetDisplayForWindow(TheSDL3Window);
++				const bool haveUsable = disp != 0 && SDL_GetDisplayUsableBounds(disp, &usable);
++				fprintf(stderr, "GM screen: Generals Mobile iPhone V2.1 build 10638, points %dx%d pixels %dx%d scale %.2f aspect %.3f usable %s %d,%d %dx%d\n",
++					ptW, ptH, winW, winH, (double)SDL_GetWindowDisplayScale(TheSDL3Window),
++					winH > 0 ? (double)winW / (double)winH : 0.0, haveUsable ? "yes" : "no",
++					usable.x, usable.y, usable.w, usable.h);
++			}
+ 			if (!userSetRes && winW > 0 && winH > 0 && winW > winH) {

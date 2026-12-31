@@ -1,0 +1,55 @@
+{
+  "catalog": {
+    "catalog_url": null,
+    "download": {
+      "atomic_install_temp_then_rename": false,
+      "background_url_session": false,
+      "resume": false,
+      "show_percent_speed_time_left": false,
+      "verify_size_and_sha256_before_install": false
+    },
+    "enabled": false,
+    "gate": "launcher shell exists + live catalog URL copied from the Android app config (not guessed) + one mod install proven on iPhone X",
+    "mixing": {
+      "install_inside_mod_page": false,
+      "mod_off_turns_pack_off": false,
+      "pack_requires_both_bases_installed": false,
+      "same_pack_both_players_own_bases": false
+    },
+    "rehosting": "none - catalog and archives download from their original hosts only"
+  },
+  "cheats": {
+    "codes_in_public_repo": false,
+    "enabled": false,
+    "gate": "private unlock layer integrated outside the public repo + mode-gate tests on device; online reveal additionally needs the online service's permission for the iOS client",
+    "matrix": "skirmish set with no code and no God mode; LAN local-visual only behind the private unlock; online reveal only if permitted; campaign/Challenge/replay none"
+  },
+  "december_online": {
+    "enabled": false,
+    "gate": "Android December join proven + 200/200 replays on Android, then December block transplanted and 200/200 replays on iOS, plus online service registering an honest iOS client",
+    "identity": "honest iOS identity and hashes only; never another platform's identity, checksum, or anti-cheat",
+    "ui_data_enabled": false
+  },
+  "distribution": {
+    "app_store_promised": false,
+    "background_match_continuation_promised": false,
+    "route": "sideload with free Apple ID (7-day refresh) until a paid/TestFlight decision is made"
+  },
+  "lan": {
+    "auto_discovery_enabled": false,
+    "auto_discovery_gate": "Apple multicast entitlement approved (paid account + Apple approval) - external, not in our control",
+    "bonjour_ios_to_ios_fallback": "design only; near-parity, must be labelled honestly, never sold as exact discovery",
+    "direct_connect_enabled": false,
+    "direct_connect_gate": "engine LAN code present in iOS build + Local Network permission flow + two-device test both host ways",
+    "public_lan": false
+  },
+  "memory": {
+    "critical_footprint_mib": 1800,
+    "device_class_ram_gb": 3,
+    "note": "starting footprint budgets to tune on iPhone X; not implemented yet - this build only logs peak RSS, which is a different metric from footprint. Future design: purge caches on warning, refuse new loads at critical, never lower graphics",
+    "storage_margin_mib": 512,
+    "warn_footprint_mib": 1400
+  },
+  "note": "Feature flags for iPhone parity. Everything not yet proven on a real iPhone stays false. Turning a flag on requires the gate named beside it, not just code existing.",
+  "schema": 1
+}

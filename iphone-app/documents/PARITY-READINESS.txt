@@ -1,0 +1,34 @@
+Generals Mobile iPhone - what is ready and what is not
+=======================================================
+Generals Mobile iPhone V2.1 build 10638
+
+In this build: the game engine with Generals Mobile identity, for
+testing. Needs iOS 16 or newer. It is not proven on a real iPhone
+yet. You bring your own legally owned game files (see
+README-FIRST-RUN).
+
+Not yet in this build, honestly: exact Android interface and touch,
+mods/catalog downloads, online play, LAN room discovery, Direct
+Connect, and cheats are still being prepared and tested. They will
+arrive in later builds only after they are proven on a real iPhone.
+Nothing here promises a date.
+
+Free signing stops working after 7 days. Refresh it, and never
+delete the app to fix expiry, or your files and settings are
+deleted too.
+
+الجاهز وغير الجاهز
+===================
+في هذا الإصدار: محرك اللعبة بهوية Generals Mobile، للاختبار.
+يحتاج iOS 16 أو أحدث. لم يُثبت على iPhone حقيقي بعد. أنت تضع
+ملفات اللعبة الخاصة بك التي تملكها قانونياً (انظر
+README-FIRST-RUN).
+
+غير الجاهز بعد بصراحة: واجهة أندرويد الدقيقة واللمس الدقيق،
+وتحميل المودات، واللعب عبر الإنترنت، واكتشاف غرف الشبكة
+المحلية، والاتصال المباشر، والغش ما زالت قيد التجهيز والاختبار،
+وستصل في إصدارات لاحقة بعد إثباتها على iPhone حقيقي فقط.
+لا وعد بتاريخ محدد.
+
+التوقيع المجاني يتوقف بعد ٧ أيام. جدّده ولا تحذف التطبيق أبداً
+لإصلاح انتهاء التوقيع، وإلا حُذفت ملفاتك وإعداداتك أيضاً.
